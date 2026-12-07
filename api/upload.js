@@ -20,6 +20,6 @@ export async function POST(request) {
     return Response.json({ url });
   } catch (err) {
     console.error(err);
-    return Response.json({ error: "No se pudo subir la foto" }, { status: 500 });
+    return Response.json({ error: err.userMessage || "No se pudo subir la foto" }, { status: 500 });
   }
 }

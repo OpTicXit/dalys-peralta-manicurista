@@ -6,6 +6,7 @@
   let state = null;
   let dirty = false;
   let uploads = 0;
+  let storageWarning = "";
 
   // ---------- Utilidades ----------
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -75,7 +76,8 @@
   // ---------- Ingreso ----------
   async function tryLogin(pass) {
     password = pass;
-    await api("/api/login", { method: "POST" });
+    const info = await api("/api/login", { method: "POST" });
+    storageWarning = info.warning || "";
     sessionStorage.setItem(KEY, pass);
   }
 
@@ -118,7 +120,8 @@
     $("#login").hidden = true;
     $("#app").hidden = false;
     renderAll();
-    setStatus(saved ? "Todo guardado" : "Aún no has guardado cambios");
+    if (storageWarning) setStatus("⚠️ " + storageWarning, "error");
+    else setStatus(saved ? "Todo guardado" : "Aún no has guardado cambios");
   }
 
   // ---------- Pestañas ----------

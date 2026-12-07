@@ -8,6 +8,23 @@ import path from "node:path";
 
 const CONTENT_PATH = "content.json";
 const useBlob = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+
+/** "blob" = Vercel Blob conectado · "missing" = en Vercel pero sin Blob · "local" = pruebas en el computador */
+export function storageMode() {
+  if (useBlob()) return "blob";
+  return process.env.VERCEL ? "missing" : "local";
+}
+
+export const MISSING_STORAGE_MSG =
+  "Falta conectar el almacenamiento: en Vercel ve a Storage → Blob, conéctalo al proyecto y vuelve a desplegar.";
+
+function requireStorage() {
+  if (storageMode() === "missing") {
+    const err = new Error(MISSING_STORAGE_MSG);
+    err.userMessage = MISSING_STORAGE_MSG;
+    throw err;
+  }
+}
 const LOCAL_DIR = path.resolve(process.env.LOCAL_STORE_DIR || ".local-store");
 const LOCAL_PREFIX = "/local-store/";
 
@@ -16,6 +33,7 @@ async function blob() {
 }
 
 export async function readContent() {
+  if (storageMode() === "missing") return null;
   if (useBlob()) {
     const { head } = await blob();
     let info;
@@ -39,6 +57,7 @@ export async function readContent() {
 }
 
 export async function writeContent(content) {
+  requireStorage();
   const body = JSON.stringify(content);
   if (useBlob()) {
     const { put } = await blob();
@@ -56,6 +75,7 @@ export async function writeContent(content) {
 }
 
 export async function savePhoto(buffer, contentType, ext) {
+  requireStorage();
   const name = `fotos/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   if (useBlob()) {
     const { put } = await blob();
