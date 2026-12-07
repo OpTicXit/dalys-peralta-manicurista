@@ -61,7 +61,7 @@ window.SITE_CONFIG = {
       nombre: "Pedicure",
       foto: "",
       precio: "",
-      descripcion: "Limpieza, limado, cuidado de cutícula e hidratación de los pies, con el esmaltado que elijas.",
+      descripcion: "Limpieza, limado y cuidado de cutícula de los pies, con el esmaltado que elijas.",
       tecnica: "Tradicional o semipermanente",
       colores: ["#fde2d4", "#e9a07f"],
     },
