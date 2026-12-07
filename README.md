@@ -1,6 +1,6 @@
 # 💅 Dalys Peralta · Manicurista
 
-Landing page para un servicio de manicure, pedicure y nail art. Presenta a la profesional,
+Landing page para un servicio de manicure y pedicure. Presenta a la profesional,
 sus servicios, una galería de trabajos y lleva a las clientas a **WhatsApp** para pedir
 información y agendar su cita.
 

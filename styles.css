@@ -218,7 +218,7 @@ p { margin: 0 0 1em; }
 [hidden] { display: none !important; }
 
 /* Services */
-.services__grid { grid-template-columns: repeat(3, 1fr); }
+.services__grid { grid-template-columns: repeat(4, 1fr); }
 .card {
   position: relative;
   background: #fff;
@@ -277,7 +277,7 @@ p { margin: 0 0 1em; }
 .card__body h3 { margin-bottom: 0.3em; }
 .card__label { font-family: var(--sans); font-size: 0.92rem; font-weight: 300; color: var(--muted); }
 .card__price { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; color: var(--wine); margin-bottom: 0.6rem; }
-.card--design .card__desc, .card--design .card__tech { flex: none; margin-bottom: 0.4rem; font-size: 0.92rem; }
+.card--design .card__price, .card--design .card__desc, .card--design .card__tech { flex: none; margin-bottom: 0.4rem; font-size: 0.92rem; }
 .card--design .card__tech { margin-bottom: 1.4rem; }
 .card__tech strong { font-weight: 500; color: var(--ink); }
 .card--design .btn { margin-top: auto; }
@@ -294,6 +294,30 @@ p { margin: 0 0 1em; }
   border-radius: 999px;
   vertical-align: middle;
 }
+
+.price-note {
+  display: inline-block;
+  margin-top: 0.4rem;
+  padding: 0.6em 1.3em;
+  border-radius: 999px;
+  background: var(--blush);
+  color: var(--wine) !important;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+/* Techniques */
+.techniques { background: #fff; }
+.techniques__grid { grid-template-columns: repeat(5, 1fr); }
+.tech {
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.6rem 1.4rem;
+  text-align: center;
+}
+.tech h3 { font-size: 1.4rem; color: var(--wine); }
+.tech p { color: var(--muted); font-size: 0.9rem; margin: 0; }
 
 /* Gallery */
 .gallery { background: #fff; }
@@ -432,6 +456,7 @@ a:not([href]) { display: none; }
   .hero__card { left: 0; }
   .services__grid, .testimonials__grid { grid-template-columns: repeat(2, 1fr); }
   .steps__list { grid-template-columns: repeat(2, 1fr); }
+  .techniques__grid { grid-template-columns: repeat(3, 1fr); }
   .steps__list li::after { display: none; }
   .gallery__grid { grid-template-columns: repeat(2, 1fr); }
   .about__photo { max-width: 420px; margin: 0 auto; width: 90%; }
@@ -461,6 +486,7 @@ a:not([href]) { display: none; }
 
 @media (max-width: 560px) {
   .services__grid, .testimonials__grid, .steps__list { grid-template-columns: 1fr; }
+  .techniques__grid { grid-template-columns: 1fr 1fr; }
   .gallery__grid { grid-auto-rows: 180px; }
   .hero__cta .btn { width: 100%; }
   .hero__badges { gap: 1rem 1.4rem; }

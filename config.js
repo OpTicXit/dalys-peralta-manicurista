@@ -22,7 +22,7 @@ window.SITE_CONFIG = {
 
   // Dirección / zona y horario
   address: "",   // vacío = no se muestra
-  hours: "",     // ej. "Lunes a sábado · 9:00 a 19:00" (vacío = no se muestra)
+  hours: "Horario flexible, según las citas agendadas",
 
   /**
    * DISEÑOS — cada uno es una tarjeta: foto → nombre → precio → descripción + técnica → botón.
@@ -30,15 +30,41 @@ window.SITE_CONFIG = {
    *   foto:        ruta de la imagen, ej. "assets/francesa.jpg" (vacío = recuadro de color)
    *   precio:      ej. "$ 45.000" o "Desde $ 30.000"
    *   descripcion: qué es el diseño
-   *   tecnica:     ej. "Semipermanente", "Acrílico", "Polygel", "Gel builder"
+   *   tecnica:     ej. "Semipermanente", "Tradicional", "Polygel", "Builder gel", "Base rubber"
    */
   disenos: [
-    { nombre: "Francesa clásica", foto: "", precio: "", descripcion: "", tecnica: "", colores: ["#f3d3cf", "#e8a0a8"] },
-    { nombre: "Baby boomer",      foto: "", precio: "", descripcion: "", tecnica: "", colores: ["#fbe3e8", "#f19cb0"] },
-    { nombre: "Cromado",          foto: "", precio: "", descripcion: "", tecnica: "", colores: ["#c76b7e", "#8e3b55"] },
-    { nombre: "Nude con dorado",  foto: "", precio: "", descripcion: "", tecnica: "", colores: ["#f7e7dc", "#d9b48f"] },
-    { nombre: "Nail art a mano",  foto: "", precio: "", descripcion: "", tecnica: "", colores: ["#e9d5f0", "#b08bc2"] },
-    { nombre: "Pedicure",         foto: "", precio: "", descripcion: "", tecnica: "", colores: ["#fde2d4", "#e9a07f"] },
+    {
+      nombre: "Francesa clásica",
+      foto: "",
+      precio: "",
+      descripcion: "Base natural con la punta en blanco fino. Elegante, discreta y combina con todo.",
+      tecnica: "Semipermanente, polygel, builder gel o base rubber",
+      colores: ["#f3d3cf", "#e8a0a8"],
+    },
+    {
+      nombre: "Baby boomer",
+      foto: "",
+      precio: "",
+      descripcion: "Degradado suave de rosado a blanco, sin líneas marcadas. Un look natural y muy delicado.",
+      tecnica: "Semipermanente, polygel, builder gel o base rubber",
+      colores: ["#fbe3e8", "#f19cb0"],
+    },
+    {
+      nombre: "Cromado",
+      foto: "",
+      precio: "",
+      descripcion: "Acabado efecto espejo con brillo metálico, en el tono que prefieras.",
+      tecnica: "Semipermanente, polygel, builder gel o base rubber",
+      colores: ["#e9e4df", "#a99d93"],
+    },
+    {
+      nombre: "Pedicure",
+      foto: "",
+      precio: "",
+      descripcion: "Limpieza, limado, cuidado de cutícula e hidratación de los pies, con el esmaltado que elijas.",
+      tecnica: "Tradicional o semipermanente",
+      colores: ["#fde2d4", "#e9a07f"],
+    },
   ],
 
   /**
