@@ -4,94 +4,72 @@ Landing page para un servicio de manicure y pedicure. Presenta a la profesional,
 sus servicios, una galería de trabajos y lleva a las clientas a **WhatsApp** para pedir
 información y agendar su cita.
 
-Es un sitio estático (HTML + CSS + JS, sin dependencias ni build): se abre directamente en el
-navegador y se puede publicar gratis en GitHub Pages, Netlify o Vercel.
+La página es HTML + CSS + JS sin build. Se publica en **Vercel**, que además guarda el contenido
+y las fotos que Dalys edita desde su panel privado (`/admin`).
 
 ## Secciones
 
 - **Inicio**: titular, llamado a la acción y datos destacados
 - **Sobre mí**: presentación de la profesional
 - **Diseños y precios**: una tarjeta por tipo de diseño con foto → precio → descripción + técnica → botón "Agendar" (abre WhatsApp con un mensaje listo para ese diseño)
-- **Galería**: fotos de trabajos reales (se oculta mientras no haya ninguna)
+- **Mis trabajos**: fotos que Dalys sube desde el panel (se oculta mientras no haya ninguna)
+- **Técnicas**: tradicional, semipermanente, polygel, builder gel y base rubber
 - **Cómo agendar**: los 4 pasos
 - **Opiniones**: reseñas reales de clientas (la sección se oculta mientras no haya ninguna)
 - **Preguntas frecuentes**
 - **Contacto**: dirección, horario y botón final
 - **Botón flotante de WhatsApp** visible en todo momento
 
-## Personalizar
+## Panel de administración (`/admin`)
 
-### 1. Datos básicos → `config.js`
+Dalys puede editar la página desde el celular, sin tocar código, entrando a
+`https://<tu-dominio>/admin/` con su contraseña:
 
-```js
-whatsapp: "573052342989",   // número internacional, solo dígitos
-brand: "Dalys Peralta",
-owner: "Dalys Peralta",
-instagram: "tu_usuario",    // sin @
-address: "Barrio / Ciudad",
-hours: "Lunes a sábado · 9:00 a 19:00",
-```
+- **Diseños y precios**: foto, nombre, precio, descripción y técnica de cada diseño; agregar, quitar y ordenar.
+- **Mis trabajos**: subir todas las fotos que quiera (varias a la vez) y ponerles título.
+- **Opiniones**: escribir las reseñas reales de sus clientas.
+- **Mis datos**: dónde atiende, horario, Instagram y su foto para "Sobre mí".
 
-### 2. Diseños, precios y técnicas → `config.js` (lista `disenos`)
+Al tocar **Guardar cambios** se publica de inmediato. Las fotos se reducen solas antes de subir.
+Lo que esté vacío no aparece en la página (o se muestra como "Pendiente" en los diseños).
 
-```js
-{ nombre: "Francesa clásica", foto: "assets/francesa.jpg", precio: "$ 45.000",
-  descripcion: "Punta blanca fina sobre base nude.", tecnica: "Semipermanente" },
-```
+## Publicar en Vercel
 
-Cualquier campo vacío (`""`) aparece en la página como **Pendiente**. Para agregar o quitar
-diseños, agrega o borra líneas de la lista.
+1. En [vercel.com](https://vercel.com) → **Add New → Project** → importa este repositorio
+   (no hay que cambiar ninguna opción de build) → **Deploy**.
+2. En el proyecto → **Storage → Create Database → Blob** → créalo y conéctalo al proyecto.
+   Esto agrega solo la variable `BLOB_READ_WRITE_TOKEN`.
+3. En **Settings → Environment Variables** agrega `ADMIN_PASSWORD` con la contraseña de Dalys
+   (una larga y difícil de adivinar).
+4. **Deployments → ⋯ → Redeploy** para que tome las variables.
+5. Entra a `/admin/`, revisa los datos y toca **Guardar cambios** una primera vez.
 
-### 3. Opiniones → `config.js` (lista `opiniones`)
+Para cambiar la contraseña: edita `ADMIN_PASSWORD` en Vercel y vuelve a desplegar.
 
-Solo reseñas reales, con permiso de la clienta:
-
-```js
-opiniones: [
-  { texto: "Me duraron perfectas tres semanas.", nombre: "Laura M." },
-],
-```
-
-Mientras la lista esté vacía, la sección no se muestra. Mensaje sugerido para pedirlas por WhatsApp:
-
-> ¡Hola! Gracias por venir 💅 ¿Me regalas una frase contando qué te parecieron tus uñas?
-> Me gustaría publicarla en mi página con tu nombre (o solo tu inicial, como prefieras).
-
-### Mensajes de WhatsApp → `index.html`
-
-Cada botón tiene un atributo `data-wa="..."` con el texto que se envía.
-
-### 4. Fotos → carpeta `assets/`
-
-Todas las fotos se configuran en `config.js`:
-
-```js
-fotoPerfil: "assets/dalys.jpg",                                   // "Sobre mí"
-galeria: [ { foto: "assets/trabajo-1.jpg", titulo: "Francesa" } ], // Galería
-// y el campo `foto` de cada diseño en `disenos`
-```
-
-Lo que esté vacío no se muestra (la galería y la foto de perfil se ocultan; la dirección y el
-horario también).
-
-Recomendado: fotos en formato `.jpg` o `.webp`, de unos 1200 px de ancho.
-
-### 5. Colores → `styles.css`
-
-Al inicio del archivo, en `:root`, cambia `--rose`, `--wine`, `--blush`, etc.
-
-## Ver en local
-
-Abre `index.html` en el navegador, o levanta un servidor:
+## Probar en local
 
 ```bash
-python3 -m http.server 8000
-# http://localhost:8000
+npm install
+ADMIN_PASSWORD=prueba npm run dev
+# Página: http://localhost:3000   ·   Panel: http://localhost:3000/admin/
 ```
 
-## Publicar en GitHub Pages
+En local el contenido y las fotos se guardan en `.local-store/` (no se sube a Git).
 
-1. Sube el repositorio a GitHub.
-2. Ve a **Settings → Pages**.
-3. En *Source* elige la rama `main` y la carpeta `/ (root)`.
-4. En un par de minutos estará en `https://<usuario>.github.io/<repositorio>/`.
+## Archivos
+
+| Archivo | Para qué |
+|---|---|
+| `index.html`, `styles.css`, `script.js` | La página pública |
+| `config.js` | Número de WhatsApp, nombre y valores iniciales (los usa la página hasta el primer guardado del panel) |
+| `admin/` | El panel de Dalys |
+| `api/` | Funciones de Vercel: leer/guardar contenido, subir fotos, verificar contraseña |
+| `assets/` | Logo e ícono |
+
+
+## Cambios que se hacen en el código
+
+- **Número de WhatsApp y nombre** → `config.js` (`whatsapp`, `brand`, `owner`).
+- **Mensajes que se envían por WhatsApp** → atributos `data-wa="..."` en `index.html`.
+- **Textos fijos** (inicio, "Sobre mí", técnicas, preguntas frecuentes) → `index.html`.
+- **Colores** → variables al inicio de `styles.css` (`--rose`, `--wine`, `--blush`…).

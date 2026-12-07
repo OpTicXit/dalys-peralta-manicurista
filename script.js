@@ -1,13 +1,27 @@
-(function () {
-  const cfg = window.SITE_CONFIG || {};
+(async function () {
+  // Valores base de config.js + lo que Dalys guardó desde el panel (/admin).
+  const base = window.SITE_CONFIG || {};
+  let saved = null;
+  if (location.protocol.startsWith("http")) {
+    try {
+      const res = await fetch("/api/content", { cache: "no-store" });
+      if (res.ok) saved = await res.json();
+    } catch (e) {
+      /* sin panel disponible: se usan los valores de config.js */
+    }
+  }
+  const EDITABLE = ["address", "hours", "instagram", "fotoPerfil", "disenos", "galeria", "opiniones"];
+  const cfg = { ...base };
+  if (saved && typeof saved === "object") EDITABLE.forEach((k) => { if (k in saved) cfg[k] = saved[k]; });
+  const PALETTE = [["#f3d3cf", "#e8a0a8"], ["#fbe3e8", "#f19cb0"], ["#e9e4df", "#a99d93"], ["#fde2d4", "#e9a07f"], ["#f1dbc6", "#c9a77a"]];
   const phone = String(cfg.whatsapp || "").replace(/\D/g, "");
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const PEND = '<span class="pending">Pendiente</span>';
 
   // ---- Tarjetas de diseños ----
   const grid = document.getElementById("designsGrid");
-  (cfg.disenos || []).forEach((d) => {
-    const [c1, c2] = d.colores || ["#f8e9e7", "#c76b7e"];
+  (cfg.disenos || []).forEach((d, i) => {
+    const [c1, c2] = d.colores || PALETTE[i % PALETTE.length];
     const foto = d.foto
       ? `<img src="${esc(d.foto)}" alt="${esc(d.nombre)}" loading="lazy">`
       : `<span class="card__photo-ph">Foto pendiente</span>`;
@@ -48,6 +62,25 @@
         </figure>`)
     );
   }
+
+  // ---- Ver foto en grande ----
+  const lb = document.createElement("div");
+  lb.className = "lightbox";
+  lb.hidden = true;
+  lb.innerHTML = '<button class="lightbox__close" aria-label="Cerrar">×</button><img alt="">';
+  document.body.appendChild(lb);
+  const lbImg = lb.querySelector("img");
+  document.addEventListener("click", (e) => {
+    const img = e.target.closest(".gallery__item img, .card__photo img");
+    if (img) {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.hidden = false;
+    } else if (!lb.hidden && (e.target === lb || e.target.closest(".lightbox__close"))) {
+      lb.hidden = true;
+    }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") lb.hidden = true; });
 
   // ---- Dirección / horario: ocultar si están vacíos ----
   if (!cfg.address) document.querySelectorAll("[data-address-row]").forEach((el) => el.remove());

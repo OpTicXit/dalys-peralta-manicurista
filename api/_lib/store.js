@@ -1,0 +1,96 @@
+/**
+ * Almacenamiento del contenido editable y las fotos.
+ * - En Vercel (con BLOB_READ_WRITE_TOKEN): usa Vercel Blob.
+ * - En local (sin token): guarda en la carpeta .local-store/ para poder probar.
+ */
+import { promises as fs } from "node:fs";
+import path from "node:path";
+
+const CONTENT_PATH = "content.json";
+const useBlob = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+const LOCAL_DIR = path.resolve(process.env.LOCAL_STORE_DIR || ".local-store");
+const LOCAL_PREFIX = "/local-store/";
+
+async function blob() {
+  return import("@vercel/blob");
+}
+
+export async function readContent() {
+  if (useBlob()) {
+    const { head } = await blob();
+    let info;
+    try {
+      info = await head(CONTENT_PATH);
+    } catch (err) {
+      if (err && err.name === "BlobNotFoundError") return null;
+      throw err;
+    }
+    // El parámetro v evita recibir una copia vieja de la caché.
+    const res = await fetch(`${info.url}?v=${new Date(info.uploadedAt).getTime()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`No se pudo leer el contenido (${res.status})`);
+    return res.json();
+  }
+  try {
+    return JSON.parse(await fs.readFile(path.join(LOCAL_DIR, CONTENT_PATH), "utf8"));
+  } catch (err) {
+    if (err.code === "ENOENT") return null;
+    throw err;
+  }
+}
+
+export async function writeContent(content) {
+  const body = JSON.stringify(content);
+  if (useBlob()) {
+    const { put } = await blob();
+    await put(CONTENT_PATH, body, {
+      access: "public",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: "application/json",
+      cacheControlMaxAge: 60,
+    });
+    return;
+  }
+  await fs.mkdir(LOCAL_DIR, { recursive: true });
+  await fs.writeFile(path.join(LOCAL_DIR, CONTENT_PATH), body);
+}
+
+export async function savePhoto(buffer, contentType, ext) {
+  const name = `fotos/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  if (useBlob()) {
+    const { put } = await blob();
+    const result = await put(name, buffer, { access: "public", contentType, addRandomSuffix: false });
+    return result.url;
+  }
+  const file = path.join(LOCAL_DIR, name);
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  await fs.writeFile(file, buffer);
+  return LOCAL_PREFIX + name;
+}
+
+/** Borra fotos que ya no se usan. Solo toca fotos subidas por el panel. */
+export async function deletePhotos(urls) {
+  const own = urls.filter(isUploadedPhoto);
+  if (!own.length) return;
+  if (useBlob()) {
+    const { del } = await blob();
+    await del(own.filter((u) => u.startsWith("https://")));
+    return;
+  }
+  await Promise.all(
+    own
+      .filter((u) => u.startsWith(LOCAL_PREFIX))
+      .map((u) => fs.rm(path.join(LOCAL_DIR, u.slice(LOCAL_PREFIX.length)), { force: true }))
+  );
+}
+
+export function isUploadedPhoto(url) {
+  if (typeof url !== "string") return false;
+  if (url.startsWith(LOCAL_PREFIX + "fotos/")) return true;
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && u.hostname.endsWith(".blob.vercel-storage.com") && u.pathname.startsWith("/fotos/");
+  } catch {
+    return false;
+  }
+}

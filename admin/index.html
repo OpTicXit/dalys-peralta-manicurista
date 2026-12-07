@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Panel · Dalys Peralta</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+
+  <!-- ===== Ingreso ===== -->
+  <main class="login" id="login">
+    <form class="login__box" id="loginForm">
+      <img src="../assets/logo.jpg" alt="Dalys Peralta" class="login__logo" />
+      <h1>Panel de administración</h1>
+      <p>Ingresa tu contraseña para editar tu página.</p>
+      <input type="password" id="password" placeholder="Contraseña" autocomplete="current-password" required />
+      <button class="btn" type="submit">Entrar</button>
+      <p class="msg msg--error" id="loginError" hidden></p>
+    </form>
+  </main>
+
+  <!-- ===== Panel ===== -->
+  <div class="app" id="app" hidden>
+    <header class="topbar">
+      <strong>Panel · Dalys Peralta</strong>
+      <div class="topbar__actions">
+        <a href="../" target="_blank" class="link">Ver página ↗</a>
+        <button class="link" id="logout" type="button">Salir</button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab is-active" data-tab="disenos">Diseños y precios</button>
+      <button class="tab" data-tab="galeria">Mis trabajos</button>
+      <button class="tab" data-tab="opiniones">Opiniones</button>
+      <button class="tab" data-tab="datos">Mis datos</button>
+    </nav>
+
+    <main class="content">
+      <!-- Diseños -->
+      <section class="panel" data-panel="disenos">
+        <p class="hint">Cada diseño aparece como una tarjeta: foto, nombre, precio, descripción y técnica. Lo que dejes vacío se muestra como "Pendiente".</p>
+        <div id="designsList" class="stack"></div>
+        <button class="btn btn--outline" id="addDesign" type="button">+ Agregar diseño</button>
+      </section>
+
+      <!-- Mis trabajos -->
+      <section class="panel" data-panel="galeria" hidden>
+        <p class="hint">Sube aquí las fotos de tus trabajos. Puedes elegir varias a la vez. El título es opcional.</p>
+        <label class="dropzone">
+          <input type="file" id="galleryInput" accept="image/*" multiple hidden />
+          <span>📷 Toca para subir fotos</span>
+        </label>
+        <div id="galleryList" class="gallery"></div>
+      </section>
+
+      <!-- Opiniones -->
+      <section class="panel" data-panel="opiniones" hidden>
+        <p class="hint">Escribe aquí las opiniones que te han dado tus clientas (con su permiso). Si no hay ninguna, la sección no aparece en la página.</p>
+        <div id="reviewsList" class="stack"></div>
+        <button class="btn btn--outline" id="addReview" type="button">+ Agregar opinión</button>
+      </section>
+
+      <!-- Datos -->
+      <section class="panel" data-panel="datos" hidden>
+        <div class="card">
+          <label class="field">
+            <span>Dónde atiendes (barrio, ciudad o "a domicilio")</span>
+            <input type="text" id="address" placeholder="Vacío = no se muestra" />
+          </label>
+          <label class="field">
+            <span>Horario</span>
+            <input type="text" id="hours" />
+          </label>
+          <label class="field">
+            <span>Instagram (sin @)</span>
+            <input type="text" id="instagram" placeholder="Vacío = no se muestra" />
+          </label>
+          <div class="field">
+            <span>Tu foto para "Sobre mí" (opcional)</span>
+            <div class="photo-row">
+              <div class="thumb" id="profileThumb"></div>
+              <div class="photo-row__btns">
+                <label class="btn btn--outline btn--small">
+                  <input type="file" id="profileInput" accept="image/*" hidden /> Subir foto
+                </label>
+                <button class="btn btn--ghost btn--small" id="profileRemove" type="button">Quitar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="savebar">
+      <span class="msg" id="status"></span>
+      <button class="btn" id="save" type="button">Guardar cambios</button>
+    </footer>
+  </div>
+
+  <script src="../config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
