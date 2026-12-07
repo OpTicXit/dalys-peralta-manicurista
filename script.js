@@ -25,7 +25,7 @@
     const foto = d.foto
       ? `<img src="${esc(d.foto)}" alt="${esc(d.nombre)}" loading="lazy">`
       : `<span class="card__photo-ph">Foto pendiente</span>`;
-    const msg = `Hola! Me interesa agendar: ${d.nombre} 💅`;
+    const msg = `Hola Dalys! Quiero agendar el diseño ${d.nombre} 💅`;
     grid.insertAdjacentHTML("beforeend", `
       <article class="card card--design reveal">
         <div class="card__photo" style="--g1:${esc(c1)};--g2:${esc(c2)}">${foto}</div>
@@ -99,6 +99,65 @@
         </blockquote>`)
     );
   }
+
+  // ---- "Preguntar" en cada técnica ----
+  const techniques = [...document.querySelectorAll(".tech h3")].map((h) => h.textContent.trim());
+  document.querySelectorAll(".tech").forEach((card, i) => {
+    card.insertAdjacentHTML("beforeend",
+      `<a href="#" class="tech__ask" data-wa="${esc(`Hola Dalys! Quiero más información sobre la técnica ${techniques[i]} ✨`)}">Preguntar →</a>`);
+  });
+
+  // ---- Menú "¿Sobre qué quieres saber?" ----
+  const option = (icon, label, msg) =>
+    `<a href="#" class="wa-menu__opt" data-wa="${esc(msg)}"><span>${icon}</span>${esc(label)}</a>`;
+  const chip = (label, msg) => `<a href="#" class="wa-menu__chip" data-wa="${esc(msg)}">${esc(label)}</a>`;
+  const designs = (cfg.disenos || []).map((d) => d.nombre).filter(Boolean);
+  const menu = document.createElement("div");
+  menu.className = "wa-menu";
+  menu.hidden = true;
+  menu.innerHTML = `
+    <div class="wa-menu__sheet" role="dialog" aria-modal="true" aria-labelledby="waMenuTitle">
+      <button class="wa-menu__close" type="button" aria-label="Cerrar">×</button>
+      <h3 id="waMenuTitle">¿Sobre qué quieres saber?</h3>
+      <p>Elige una opción y se abrirá WhatsApp con el mensaje listo.</p>
+      <div class="wa-menu__list">
+        ${option("📅", "Agendar una cita", "Hola Dalys! Quiero agendar una cita 💅")}
+        ${option("💰", "Precios", "Hola Dalys! Quiero saber los precios de tus diseños 💅")}
+      </div>
+      ${designs.length ? `<p class="wa-menu__group">Un diseño en especial</p>
+      <div class="wa-menu__chips">${designs.map((n) => chip(n, `Hola Dalys! Quiero más información sobre el diseño ${n} 💅`)).join("")}</div>` : ""}
+      ${techniques.length ? `<p class="wa-menu__group">Una técnica</p>
+      <div class="wa-menu__chips">${techniques.map((t) => chip(t, `Hola Dalys! Quiero más información sobre la técnica ${t} ✨`)).join("")}</div>` : ""}
+      <div class="wa-menu__list">
+        ${option("🗓️", "Disponibilidad", "Hola Dalys! ¿Qué días y horas tienes disponibles?")}
+        ${option("🤝", "Pagar fiado", "Hola Dalys! Quiero saber cómo funciona el pago fiado")}
+        ${option("💬", "Otra pregunta", "Hola Dalys! Tengo una pregunta: ")}
+      </div>
+    </div>`;
+  document.body.appendChild(menu);
+  let menuOpener = null;
+  const closeMenu = () => {
+    if (menu.hidden) return;
+    menu.hidden = true;
+    document.body.classList.remove("no-scroll");
+    if (menuOpener) menuOpener.focus();
+  };
+  document.addEventListener("click", (e) => {
+    const opener = e.target.closest("[data-wa-menu]");
+    if (opener) {
+      e.preventDefault();
+      menuOpener = opener;
+      menu.hidden = false;
+      document.body.classList.add("no-scroll");
+      menu.querySelector(".wa-menu__opt").focus();
+      return;
+    }
+    if (!menu.hidden && (e.target === menu || e.target.closest(".wa-menu__close") || e.target.closest(".wa-menu [data-wa]"))) {
+      // Al elegir una opción, el enlace abre WhatsApp y el menú se cierra.
+      setTimeout(closeMenu, 0);
+    }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
 
   // ---- Enlaces de WhatsApp con mensaje pre-escrito ----
   document.querySelectorAll("[data-wa]").forEach((el) => {
