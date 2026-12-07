@@ -31,7 +31,7 @@ Dalys puede editar la página desde el celular, sin tocar código, entrando a
 - **Mis datos**: dónde atiende, horario, Instagram y su foto para "Sobre mí".
 
 Al tocar **Guardar cambios** se publica de inmediato. Las fotos se reducen solas antes de subir.
-Lo que esté vacío no aparece en la página (o se muestra como "Pendiente" en los diseños).
+Lo que esté vacío no aparece en la página (en los diseños, un precio vacío se muestra como "Consultar").
 
 ## Publicar en Vercel
 

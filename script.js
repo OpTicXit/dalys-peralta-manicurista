@@ -16,7 +16,6 @@
   const PALETTE = [["#f3d3cf", "#e8a0a8"], ["#fbe3e8", "#f19cb0"], ["#e9e4df", "#a99d93"], ["#fde2d4", "#e9a07f"], ["#f1dbc6", "#c9a77a"]];
   const phone = String(cfg.whatsapp || "").replace(/\D/g, "");
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const PEND = '<span class="pending">Pendiente</span>';
 
   // ---- Tarjetas de diseños ----
   const grid = document.getElementById("designsGrid");
@@ -31,9 +30,10 @@
         <div class="card__photo" style="--g1:${esc(c1)};--g2:${esc(c2)}">${foto}</div>
         <div class="card__body">
           <h3>${esc(d.nombre)}</h3>
-          <p class="card__price">${d.precio ? esc(d.precio) : `<span class="card__label">Precio:</span> ${PEND}`}</p>
-          <p class="card__desc">${d.descripcion ? esc(d.descripcion) : `Descripción: ${PEND}`}</p>
-          <p class="card__tech"><strong>Técnica:</strong> ${d.tecnica ? esc(d.tecnica) : PEND}</p>
+          <p class="card__price">${d.precio ? esc(d.precio)
+            : `<span class="card__label">Precio:</span> <a href="#" class="price-ask" data-wa="${esc(`Hola Dalys! ¿Cuánto cuesta el diseño ${d.nombre}? 💅`)}">Consultar</a>`}</p>
+          ${d.descripcion ? `<p class="card__desc">${esc(d.descripcion)}</p>` : ""}
+          ${d.tecnica ? `<p class="card__tech"><strong>Técnica:</strong> ${esc(d.tecnica)}</p>` : ""}
           <a href="#" class="btn btn--outline" data-wa="${esc(msg)}">Agendar</a>
         </div>
       </article>`);
@@ -195,6 +195,28 @@
   // ---- Año en el footer ----
   const year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
+
+  // ---- Modo claro / oscuro ----
+  const root = document.documentElement;
+  const themeBtn = document.getElementById("themeToggle");
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const applyTheme = (t) => {
+    root.setAttribute("data-theme", t);
+    const dark = t === "dark";
+    themeBtn.textContent = dark ? "☀️" : "🌙";
+    themeBtn.setAttribute("aria-label", dark ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
+    if (themeMeta) themeMeta.content = dark ? "#15100c" : "#fdf9f4";
+  };
+  applyTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+  themeBtn.addEventListener("click", () => {
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    localStorage.setItem("tema", next);
+    applyTheme(next);
+  });
+  // Si no eligió a mano, sigue el modo del celular.
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+    if (!localStorage.getItem("tema")) applyTheme(e.matches ? "dark" : "light");
+  });
 
   // ---- Menú móvil ----
   const toggle = document.getElementById("navToggle");

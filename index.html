@@ -17,7 +17,15 @@
   <meta property="og:locale" content="es_CO" />
   <meta name="twitter:card" content="summary" />
   <link rel="canonical" href="https://dalys-peralta-manicurista.vercel.app/" />
-  <meta name="theme-color" content="#b48a4f" />
+  <meta name="theme-color" content="#fdf9f4" />
+  <script>
+    // Aplica el tema antes de pintar la página (evita un destello claro).
+    (function () {
+      var t = localStorage.getItem("tema");
+      if (t !== "dark" && t !== "light") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -38,9 +46,12 @@
         <a href="#faq">Preguntas</a>
         <a href="#" class="btn btn--small" data-wa="Hola Dalys! Quiero agendar una cita 💅" data-wa-menu>Agendar</a>
       </nav>
-      <button class="nav__toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
+      <div class="nav__right">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar a modo oscuro">🌙</button>
+        <button class="nav__toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </div>
   </header>
 

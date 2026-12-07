@@ -26,7 +26,7 @@ window.SITE_CONFIG = {
 
   /**
    * DISEÑOS — cada uno es una tarjeta: foto → nombre → precio → descripción + técnica → botón.
-   * Lo que dejes en "" se muestra como "Pendiente".
+   * Precio vacío = "Consultar"; descripción o técnica vacías no se muestran.
    *   foto:        ruta de la imagen, ej. "assets/francesa.jpg" (vacío = recuadro de color)
    *   precio:      ej. "$ 45.000" o "Desde $ 30.000"
    *   descripcion: qué es el diseño
