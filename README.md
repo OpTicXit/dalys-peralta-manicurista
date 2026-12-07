@@ -1,4 +1,4 @@
-# 💅 Landing page — Studio de Uñas
+# 💅 Dalys Peralta · Manicurista
 
 Landing page para un servicio de manicure, pedicure y nail art. Presenta a la profesional,
 sus servicios, una galería de trabajos y lleva a las clientas a **WhatsApp** para pedir
@@ -24,9 +24,9 @@ navegador y se puede publicar gratis en GitHub Pages, Netlify o Vercel.
 ### 1. Datos básicos → `config.js`
 
 ```js
-whatsapp: "573001234567",   // número internacional, solo dígitos
-brand: "Studio de Uñas",
-owner: "Tu nombre",
+whatsapp: "573052342989",   // número internacional, solo dígitos
+brand: "Dalys Peralta",
+owner: "Dalys Peralta",
 instagram: "tu_usuario",    // sin @
 address: "Barrio / Ciudad",
 hours: "Lunes a sábado · 9:00 a 19:00",

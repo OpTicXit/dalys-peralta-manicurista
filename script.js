@@ -56,7 +56,7 @@
   fill("[data-owner]", cfg.owner);
   fill("[data-address]", cfg.address);
   fill("[data-hours]", cfg.hours);
-  if (cfg.brand) document.title = `${cfg.brand} · Manicure, Pedicure y Nail Art`;
+  if (cfg.brand) document.title = `${cfg.brand} · Manicurista`;
 
   // ---- Instagram ----
   const ig = String(cfg.instagram || "").replace(/^@/, "");

@@ -6,13 +6,13 @@
 window.SITE_CONFIG = {
   // Número de WhatsApp en formato internacional, SOLO dígitos (sin +, espacios ni guiones).
   // Ejemplo Colombia: 573001234567 · México: 5215512345678 · Argentina: 5491112345678
-  whatsapp: "570000000000",
+  whatsapp: "573052342989",
 
   // Nombre del negocio (aparece en el logo y el footer)
-  brand: "Studio de Uñas",
+  brand: "Dalys Peralta",
 
   // Tu nombre (sección "Sobre mí")
-  owner: "[Tu nombre]",
+  owner: "Dalys Peralta",
 
   // Usuario de Instagram sin @ (deja "" para ocultar los enlaces)
   instagram: "",

@@ -1,16 +1,16 @@
 /* ================= Variables ================= */
 :root {
-  --rose: #c76b7e;
-  --rose-dark: #a24f63;
-  --wine: #6e2a40;
-  --blush: #f8e9e7;
-  --cream: #fffaf8;
-  --ink: #2e2226;
-  --muted: #7a6a6f;
-  --line: #eedcd9;
+  --rose: #b48a4f;
+  --rose-dark: #94703b;
+  --wine: #5e4424;
+  --blush: #f6ece0;
+  --cream: #fdf9f4;
+  --ink: #2e2620;
+  --muted: #7a6c5f;
+  --line: #ecdfcd;
   --wa: #25d366;
   --radius: 18px;
-  --shadow: 0 10px 30px rgba(110, 42, 64, 0.1);
+  --shadow: 0 10px 30px rgba(94, 68, 36, 0.12);
   --serif: "Cormorant Garamond", Georgia, serif;
   --sans: "Poppins", system-ui, -apple-system, sans-serif;
 }
@@ -83,7 +83,7 @@ p { margin: 0 0 1em; }
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
-  background: rgba(255, 250, 248, 0.85);
+  background: rgba(253, 249, 244, 0.88);
   backdrop-filter: blur(10px);
   transition: box-shadow 0.3s;
 }
@@ -102,8 +102,8 @@ p { margin: 0 0 1em; }
 .hero {
   padding: 140px 0 90px;
   background:
-    radial-gradient(circle at 85% 20%, #f6d6d6 0, transparent 45%),
-    radial-gradient(circle at 10% 90%, #fbe8e1 0, transparent 40%);
+    radial-gradient(circle at 85% 20%, #f1dfc6 0, transparent 45%),
+    radial-gradient(circle at 10% 90%, #f8ecdf 0, transparent 40%);
 }
 .hero__inner { display: grid; grid-template-columns: 1.1fr 1fr; gap: 4rem; align-items: center; }
 .hero h1 em { color: var(--rose); font-style: italic; }
@@ -155,6 +155,16 @@ p { margin: 0 0 1em; }
 .hero__card small { display: block; color: var(--muted); }
 .hero__card strong { font-weight: 500; }
 
+.hero__photo--logo {
+  aspect-ratio: 1;
+  border-radius: 32px;
+  background: #f4e9e1;
+  padding: 0;
+  border: 6px solid #fff;
+  box-shadow: 0 20px 50px rgba(94, 68, 36, 0.18), 0 0 0 1px var(--line);
+}
+.hero__photo--logo img { width: 100%; height: 100%; object-fit: cover; }
+
 /* ================= Sections ================= */
 .section { padding: 100px 0; }
 .section__head { text-align: center; max-width: 640px; margin: 0 auto 3.5rem; }
@@ -179,7 +189,7 @@ p { margin: 0 0 1em; }
 .placeholder {
   display: grid;
   place-items: center;
-  background: repeating-linear-gradient(45deg, var(--blush), var(--blush) 14px, #fdf1ef 14px, #fdf1ef 28px);
+  background: repeating-linear-gradient(45deg, var(--blush), var(--blush) 14px, #faf3ea 14px, #faf3ea 28px);
   color: var(--muted);
   font-family: var(--serif);
   font-style: italic;
@@ -365,7 +375,7 @@ p { margin: 0 0 1em; }
 .cta__info p { margin: 0; }
 
 /* Footer */
-.footer { background: #23191c; color: #cbbbbf; font-size: 0.85rem; padding: 1.6rem 0; }
+.footer { background: #241d17; color: #cdbfae; font-size: 0.85rem; padding: 1.6rem 0; }
 .footer__inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
 .footer p { margin: 0; }
 .footer__links { display: flex; gap: 1.5rem; }
