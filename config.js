@@ -14,12 +14,15 @@ window.SITE_CONFIG = {
   // Tu nombre (sección "Sobre mí")
   owner: "Dalys Peralta",
 
+  // Foto de Dalys para "Sobre mí", ej. "assets/dalys.jpg" (vacío = sin foto)
+  fotoPerfil: "",
+
   // Usuario de Instagram sin @ (deja "" para ocultar los enlaces)
   instagram: "",
 
   // Dirección / zona y horario
-  address: "[Tu dirección o zona]",
-  hours: "Lunes a sábado · 9:00 a 19:00 · Con cita previa",
+  address: "",   // vacío = no se muestra
+  hours: "",     // ej. "Lunes a sábado · 9:00 a 19:00" (vacío = no se muestra)
 
   /**
    * DISEÑOS — cada uno es una tarjeta: foto → nombre → precio → descripción + técnica → botón.
@@ -37,6 +40,12 @@ window.SITE_CONFIG = {
     { nombre: "Nail art a mano",  foto: "", precio: "", descripcion: "", tecnica: "", colores: ["#e9d5f0", "#b08bc2"] },
     { nombre: "Pedicure",         foto: "", precio: "", descripcion: "", tecnica: "", colores: ["#fde2d4", "#e9a07f"] },
   ],
+
+  /**
+   * GALERÍA — fotos de trabajos reales. Mientras esté vacía, la sección no aparece.
+   * Ejemplo: { foto: "assets/trabajo-1.jpg", titulo: "Francesa con dorado" }
+   */
+  galeria: [],
 
   /**
    * OPINIONES — solo reseñas reales de clientas (con su permiso).

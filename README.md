@@ -12,7 +12,7 @@ navegador y se puede publicar gratis en GitHub Pages, Netlify o Vercel.
 - **Inicio**: titular, llamado a la acción y datos destacados
 - **Sobre mí**: presentación de la profesional
 - **Diseños y precios**: una tarjeta por tipo de diseño con foto → precio → descripción + técnica → botón "Agendar" (abre WhatsApp con un mensaje listo para ese diseño)
-- **Galería**: trabajos realizados
+- **Galería**: fotos de trabajos reales (se oculta mientras no haya ninguna)
 - **Cómo agendar**: los 4 pasos
 - **Opiniones**: reseñas reales de clientas (la sección se oculta mientras no haya ninguna)
 - **Preguntas frecuentes**
@@ -63,16 +63,16 @@ Cada botón tiene un atributo `data-wa="..."` con el texto que se envía.
 
 ### 4. Fotos → carpeta `assets/`
 
-Las fotos de los diseños van en `config.js` (campo `foto`). Para la galería y "Sobre mí",
-reemplaza los bloques de ejemplo en el HTML (hay comentarios indicando dónde):
+Todas las fotos se configuran en `config.js`:
 
-```html
-<!-- Galería -->
-<figure class="gallery__item"><img src="assets/trabajo-1.jpg" alt="Uñas francesas" loading="lazy"></figure>
-
-<!-- Sobre mí -->
-<img src="assets/sobre-mi.jpg" alt="Foto de ...">
+```js
+fotoPerfil: "assets/dalys.jpg",                                   // "Sobre mí"
+galeria: [ { foto: "assets/trabajo-1.jpg", titulo: "Francesa" } ], // Galería
+// y el campo `foto` de cada diseño en `disenos`
 ```
+
+Lo que esté vacío no se muestra (la galería y la foto de perfil se ocultan; la dirección y el
+horario también).
 
 Recomendado: fotos en formato `.jpg` o `.webp`, de unos 1200 px de ancho.
 

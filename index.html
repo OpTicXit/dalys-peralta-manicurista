@@ -23,8 +23,8 @@
       <a href="#inicio" class="nav__logo"><span data-brand>Dalys Peralta</span></a>
       <nav class="nav__links" id="navLinks">
         <a href="#sobre-mi">Sobre mí</a>
-        <a href="#servicios">Servicios</a>
-        <a href="#galeria">Galería</a>
+        <a href="#servicios">Diseños y precios</a>
+        <a href="#galeria" data-nav-gallery hidden>Galería</a>
         <a href="#como-agendar">Cómo agendar</a>
         <a href="#faq">Preguntas</a>
         <a href="#" class="btn btn--small" data-wa="Hola! Quiero agendar una cita 💅">Agendar</a>
@@ -50,7 +50,7 @@
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
             Agendar por WhatsApp
           </a>
-          <a href="#servicios" class="btn btn--ghost">Ver servicios</a>
+          <a href="#servicios" class="btn btn--ghost">Ver diseños y precios</a>
         </div>
         <ul class="hero__badges">
           <li><strong>Manos</strong> manicure y nail art</li>
@@ -70,13 +70,10 @@
   <!-- ============ SOBRE MÍ ============ -->
   <section class="section about" id="sobre-mi">
     <div class="container about__inner">
-      <div class="about__photo reveal" aria-hidden="true">
-        <!-- Reemplaza por tu foto: <img src="assets/sobre-mi.jpg" alt="Foto de ..."> -->
-        <div class="placeholder">Tu foto aquí</div>
-      </div>
+      <div class="about__photo reveal" id="aboutPhoto" hidden></div>
       <div class="about__text reveal">
         <p class="eyebrow">Sobre mí</p>
-        <h2>Hola, soy <span data-owner>[Tu nombre]</span> 👋</h2>
+        <h2>Hola, soy <span data-owner>Dalys Peralta</span> 👋</h2>
         <p>
           Soy manicurista profesional y me apasiona convertir cada set de uñas en un pequeño detalle
           que te haga sentir bien todos los días. Me formé en técnicas de gel, acrílico, polygel y
@@ -110,25 +107,15 @@
   </section>
 
   <!-- ============ GALERÍA ============ -->
-  <section class="section gallery" id="galeria">
+  <!-- Se muestra solo cuando hay fotos en "galeria" en config.js -->
+  <section class="section gallery" id="galeria" hidden>
     <div class="container">
       <div class="section__head reveal">
         <p class="eyebrow">Galería</p>
         <h2>Algunos de mis trabajos</h2>
         <p data-instagram-block>Mira más diseños en mi <a href="#" data-instagram class="link">Instagram</a>.</p>
       </div>
-      <!--
-        Para usar fotos reales, reemplaza cada <figure> por:
-        <figure class="gallery__item"><img src="assets/trabajo-1.jpg" alt="Descripción" loading="lazy"></figure>
-      -->
-      <div class="gallery__grid">
-        <figure class="gallery__item reveal" style="--g1:#f3d3cf;--g2:#e8a0a8"><figcaption>Francesa clásica</figcaption></figure>
-        <figure class="gallery__item gallery__item--tall reveal" style="--g1:#c76b7e;--g2:#8e3b55"><figcaption>Burgundy chrome</figcaption></figure>
-        <figure class="gallery__item reveal" style="--g1:#f7e7dc;--g2:#d9b48f"><figcaption>Nude con dorado</figcaption></figure>
-        <figure class="gallery__item reveal" style="--g1:#e9d5f0;--g2:#b08bc2"><figcaption>Lila pastel</figcaption></figure>
-        <figure class="gallery__item gallery__item--wide reveal" style="--g1:#fbe3e8;--g2:#f19cb0"><figcaption>Baby boomer</figcaption></figure>
-        <figure class="gallery__item reveal" style="--g1:#2b2024;--g2:#5a3a46"><figcaption>Negro mate</figcaption></figure>
-      </div>
+      <div class="gallery__grid" id="galleryGrid"></div>
     </div>
   </section>
 
@@ -219,8 +206,8 @@
         Escribir por WhatsApp
       </a>
       <div class="cta__info">
-        <p>📍 <span data-address>[Tu dirección o zona]</span></p>
-        <p>🕒 <span data-hours>Lunes a sábado · 9:00 a 19:00 · Con cita previa</span></p>
+        <p data-address-row>📍 <span data-address></span></p>
+        <p data-hours-row>🕒 <span data-hours></span></p>
       </div>
     </div>
   </section>

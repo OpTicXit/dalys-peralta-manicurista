@@ -17,13 +17,41 @@
         <div class="card__photo" style="--g1:${esc(c1)};--g2:${esc(c2)}">${foto}</div>
         <div class="card__body">
           <h3>${esc(d.nombre)}</h3>
-          <p class="card__price">${d.precio ? esc(d.precio) : `Precio: ${PEND}`}</p>
+          <p class="card__price">${d.precio ? esc(d.precio) : `<span class="card__label">Precio:</span> ${PEND}`}</p>
           <p class="card__desc">${d.descripcion ? esc(d.descripcion) : `Descripción: ${PEND}`}</p>
           <p class="card__tech"><strong>Técnica:</strong> ${d.tecnica ? esc(d.tecnica) : PEND}</p>
           <a href="#" class="btn btn--outline" data-wa="${esc(msg)}">Agendar</a>
         </div>
       </article>`);
   });
+
+  // ---- Foto de "Sobre mí" ----
+  if (cfg.fotoPerfil) {
+    const ap = document.getElementById("aboutPhoto");
+    ap.innerHTML = `<img src="${esc(cfg.fotoPerfil)}" alt="${esc(cfg.owner || "")}">`;
+    ap.hidden = false;
+  } else {
+    document.querySelector(".about__inner").classList.add("about__inner--solo");
+  }
+
+  // ---- Galería (solo si hay fotos reales) ----
+  const gal = cfg.galeria || [];
+  if (gal.length) {
+    document.getElementById("galeria").hidden = false;
+    document.querySelectorAll("[data-nav-gallery]").forEach((a) => (a.hidden = false));
+    const gg = document.getElementById("galleryGrid");
+    gal.forEach((g) =>
+      gg.insertAdjacentHTML("beforeend", `
+        <figure class="gallery__item reveal">
+          <img src="${esc(g.foto)}" alt="${esc(g.titulo || "Trabajo de uñas")}" loading="lazy">
+          ${g.titulo ? `<figcaption>${esc(g.titulo)}</figcaption>` : ""}
+        </figure>`)
+    );
+  }
+
+  // ---- Dirección / horario: ocultar si están vacíos ----
+  if (!cfg.address) document.querySelectorAll("[data-address-row]").forEach((el) => el.remove());
+  if (!cfg.hours) document.querySelectorAll("[data-hours-row]").forEach((el) => el.remove());
 
   // ---- Opiniones (solo si hay reseñas reales cargadas) ----
   const reviews = cfg.opiniones || [];
