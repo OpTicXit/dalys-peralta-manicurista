@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio de Uñas · Manicure, Pedicure y Nail Art</title>
+  <meta name="description" content="Manicure, pedicure, uñas acrílicas, gel y nail art. Agenda tu cita por WhatsApp." />
+  <meta property="og:title" content="Studio de Uñas · Manicure y Nail Art" />
+  <meta property="og:description" content="Uñas impecables que duran. Agenda tu cita por WhatsApp." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💅</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav" id="nav">
+    <div class="container nav__inner">
+      <a href="#inicio" class="nav__logo"><span data-brand>Studio de Uñas</span></a>
+      <nav class="nav__links" id="navLinks">
+        <a href="#sobre-mi">Sobre mí</a>
+        <a href="#servicios">Servicios</a>
+        <a href="#galeria">Galería</a>
+        <a href="#como-agendar">Cómo agendar</a>
+        <a href="#faq">Preguntas</a>
+        <a href="#" class="btn btn--small" data-wa="Hola! Quiero agendar una cita 💅">Agendar</a>
+      </nav>
+      <button class="nav__toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="inicio">
+    <div class="container hero__inner">
+      <div class="hero__text reveal">
+        <p class="eyebrow">Manicure · Pedicure · Nail Art</p>
+        <h1>Uñas impecables,<br /><em>hechas con amor</em> y detalle.</h1>
+        <p class="hero__lead">
+          Diseños personalizados, materiales de calidad y un espacio pensado para que te relajes.
+          Cuéntame qué tienes en mente y lo hacemos realidad.
+        </p>
+        <div class="hero__cta">
+          <a href="#" class="btn" data-wa="Hola! Quiero agendar una cita 💅">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
+            Agendar por WhatsApp
+          </a>
+          <a href="#servicios" class="btn btn--ghost">Ver servicios</a>
+        </div>
+        <ul class="hero__badges">
+          <li><strong>+5</strong> años de experiencia</li>
+          <li><strong>100%</strong> material esterilizado</li>
+          <li><strong>2-3</strong> semanas de duración</li>
+        </ul>
+      </div>
+
+      <div class="hero__visual reveal" aria-hidden="true">
+        <!-- Reemplaza por una foto real: <img src="assets/hero.jpg" alt="..."> -->
+        <div class="hero__photo">
+          <div class="swatches">
+            <span style="--c:#e8a0a8"></span>
+            <span style="--c:#c76b7e"></span>
+            <span style="--c:#f3d3cf"></span>
+            <span style="--c:#8e3b55"></span>
+            <span style="--c:#d9b48f"></span>
+          </div>
+        </div>
+        <div class="hero__card">
+          <span>💅</span>
+          <div>
+            <strong>Próximos turnos</strong>
+            <small>Escríbeme para ver disponibilidad</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SOBRE MÍ ============ -->
+  <section class="section about" id="sobre-mi">
+    <div class="container about__inner">
+      <div class="about__photo reveal" aria-hidden="true">
+        <!-- Reemplaza por tu foto: <img src="assets/sobre-mi.jpg" alt="Foto de ..."> -->
+        <div class="placeholder">Tu foto aquí</div>
+      </div>
+      <div class="about__text reveal">
+        <p class="eyebrow">Sobre mí</p>
+        <h2>Hola, soy <span data-owner>[Tu nombre]</span> 👋</h2>
+        <p>
+          Soy manicurista profesional y me apasiona convertir cada set de uñas en un pequeño detalle
+          que te haga sentir bien todos los días. Me formé en técnicas de gel, acrílico, polygel y
+          nail art, y me actualizo constantemente con las últimas tendencias.
+        </p>
+        <p>
+          Trabajo con cita previa para dedicarte el tiempo que mereces, sin apuros. Uso herramientas
+          esterilizadas y productos de calidad que cuidan la salud de tu uña natural.
+        </p>
+        <ul class="checks">
+          <li>Atención personalizada, una clienta a la vez</li>
+          <li>Herramientas esterilizadas y limas desechables</li>
+          <li>Productos de marcas profesionales</li>
+          <li>Diseños a tu medida: tráeme tu referencia</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SERVICIOS ============ -->
+  <section class="section services" id="servicios">
+    <div class="container">
+      <div class="section__head reveal">
+        <p class="eyebrow">Servicios</p>
+        <h2>¿Qué te hacemos hoy?</h2>
+        <p>Precios de referencia. El valor final puede variar según el largo y el diseño.</p>
+      </div>
+
+      <div class="grid services__grid">
+        <article class="card reveal">
+          <div class="card__icon">✨</div>
+          <h3>Manicure tradicional</h3>
+          <p>Limado, cutícula, hidratación y esmaltado tradicional.</p>
+          <div class="card__meta"><span class="price">$ 00.000</span><span>45 min</span></div>
+          <a href="#" class="btn btn--outline" data-wa="Hola! Me interesa agendar: Manicure tradicional">Agendar</a>
+        </article>
+
+        <article class="card reveal">
+          <div class="card__icon">💎</div>
+          <h3>Esmaltado semipermanente</h3>
+          <p>Color brillante que dura hasta 3 semanas sin descascararse.</p>
+          <div class="card__meta"><span class="price">$ 00.000</span><span>60 min</span></div>
+          <a href="#" class="btn btn--outline" data-wa="Hola! Me interesa agendar: Esmaltado semipermanente">Agendar</a>
+        </article>
+
+        <article class="card card--featured reveal">
+          <span class="tag">Más pedido</span>
+          <div class="card__icon">💅</div>
+          <h3>Uñas acrílicas / Polygel</h3>
+          <p>Extensión con la forma y largo que quieras. Incluye diseño básico.</p>
+          <div class="card__meta"><span class="price">$ 00.000</span><span>2 h</span></div>
+          <a href="#" class="btn" data-wa="Hola! Me interesa agendar: Uñas acrílicas / Polygel">Agendar</a>
+        </article>
+
+        <article class="card reveal">
+          <div class="card__icon">🎨</div>
+          <h3>Nail art</h3>
+          <p>Diseños a mano alzada, francesas, cromados, piedras y más.</p>
+          <div class="card__meta"><span class="price">Desde $ 0.000</span><span>Variable</span></div>
+          <a href="#" class="btn btn--outline" data-wa="Hola! Quiero cotizar un diseño de nail art (te envío referencia)">Cotizar diseño</a>
+        </article>
+
+        <article class="card reveal">
+          <div class="card__icon">🦶</div>
+          <h3>Pedicure spa</h3>
+          <p>Exfoliación, hidratación profunda, cutícula y esmaltado.</p>
+          <div class="card__meta"><span class="price">$ 00.000</span><span>60 min</span></div>
+          <a href="#" class="btn btn--outline" data-wa="Hola! Me interesa agendar: Pedicure spa">Agendar</a>
+        </article>
+
+        <article class="card reveal">
+          <div class="card__icon">🔄</div>
+          <h3>Retoque / Retiro</h3>
+          <p>Mantenimiento de tus uñas o retiro seguro sin dañar la uña natural.</p>
+          <div class="card__meta"><span class="price">$ 00.000</span><span>45 min</span></div>
+          <a href="#" class="btn btn--outline" data-wa="Hola! Me interesa agendar: Retoque / Retiro">Agendar</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GALERÍA ============ -->
+  <section class="section gallery" id="galeria">
+    <div class="container">
+      <div class="section__head reveal">
+        <p class="eyebrow">Galería</p>
+        <h2>Algunos de mis trabajos</h2>
+        <p data-instagram-block>Mira más diseños en mi <a href="#" data-instagram class="link">Instagram</a>.</p>
+      </div>
+      <!--
+        Para usar fotos reales, reemplaza cada <figure> por:
+        <figure class="gallery__item"><img src="assets/trabajo-1.jpg" alt="Descripción" loading="lazy"></figure>
+      -->
+      <div class="gallery__grid">
+        <figure class="gallery__item reveal" style="--g1:#f3d3cf;--g2:#e8a0a8"><figcaption>Francesa clásica</figcaption></figure>
+        <figure class="gallery__item gallery__item--tall reveal" style="--g1:#c76b7e;--g2:#8e3b55"><figcaption>Burgundy chrome</figcaption></figure>
+        <figure class="gallery__item reveal" style="--g1:#f7e7dc;--g2:#d9b48f"><figcaption>Nude con dorado</figcaption></figure>
+        <figure class="gallery__item reveal" style="--g1:#e9d5f0;--g2:#b08bc2"><figcaption>Lila pastel</figcaption></figure>
+        <figure class="gallery__item gallery__item--wide reveal" style="--g1:#fbe3e8;--g2:#f19cb0"><figcaption>Baby boomer</figcaption></figure>
+        <figure class="gallery__item reveal" style="--g1:#2b2024;--g2:#5a3a46"><figcaption>Negro mate</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CÓMO AGENDAR ============ -->
+  <section class="section steps" id="como-agendar">
+    <div class="container">
+      <div class="section__head reveal">
+        <p class="eyebrow">Cómo agendar</p>
+        <h2>Reservar es así de fácil</h2>
+      </div>
+      <ol class="steps__list">
+        <li class="reveal">
+          <span class="steps__num">1</span>
+          <h3>Escríbeme por WhatsApp</h3>
+          <p>Toca cualquier botón de "Agendar" y se abrirá el chat con un mensaje listo.</p>
+        </li>
+        <li class="reveal">
+          <span class="steps__num">2</span>
+          <h3>Cuéntame qué quieres</h3>
+          <p>Servicio, largo, color o una foto de referencia del diseño que te gusta.</p>
+        </li>
+        <li class="reveal">
+          <span class="steps__num">3</span>
+          <h3>Elegimos día y hora</h3>
+          <p>Te comparto la disponibilidad y confirmamos tu cita.</p>
+        </li>
+        <li class="reveal">
+          <span class="steps__num">4</span>
+          <h3>¡Disfruta tus uñas!</h3>
+          <p>Llega puntual, relájate y sal con unas uñas que te encantan.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ TESTIMONIOS ============ -->
+  <!-- Reemplaza estos textos por reseñas reales de tus clientas (con su permiso). -->
+  <section class="section testimonials" id="testimonios">
+    <div class="container">
+      <div class="section__head reveal">
+        <p class="eyebrow">Opiniones</p>
+        <h2>Lo que dicen mis clientas</h2>
+      </div>
+      <div class="grid testimonials__grid">
+        <blockquote class="quote reveal">
+          <p>“[Reseña de una clienta real. Ejemplo: me duraron perfectas tres semanas.]”</p>
+          <footer>— Nombre de la clienta</footer>
+        </blockquote>
+        <blockquote class="quote reveal">
+          <p>“[Reseña de una clienta real. Ejemplo: le llevé una foto y quedó igual.]”</p>
+          <footer>— Nombre de la clienta</footer>
+        </blockquote>
+        <blockquote class="quote reveal">
+          <p>“[Reseña de una clienta real. Ejemplo: el lugar es súper limpio y cómodo.]”</p>
+          <footer>— Nombre de la clienta</footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="section faq" id="faq">
+    <div class="container faq__inner">
+      <div class="section__head section__head--left reveal">
+        <p class="eyebrow">Preguntas frecuentes</p>
+        <h2>Antes de tu cita</h2>
+        <p>¿Tienes otra duda? <a href="#" class="link" data-wa="Hola! Tengo una pregunta">Pregúntame por WhatsApp</a>.</p>
+      </div>
+      <div class="faq__list reveal">
+        <details>
+          <summary>¿Cuánto duran las uñas?</summary>
+          <p>El semipermanente dura entre 2 y 3 semanas. Las acrílicas y polygel se recomiendan retocar cada 3 semanas aprox.</p>
+        </details>
+        <details>
+          <summary>¿Necesito pagar un anticipo?</summary>
+          <p>Para asegurar tu turno puede solicitarse un anticipo, que se descuenta del total. Te doy los detalles al agendar.</p>
+        </details>
+        <details>
+          <summary>¿Qué pasa si llego tarde o necesito cancelar?</summary>
+          <p>Avísame con al menos 24 horas para reprogramar. Si llegas con más de 15 minutos de retraso, puede que tengamos que acortar el servicio.</p>
+        </details>
+        <details>
+          <summary>¿Puedo llevar mi propio diseño?</summary>
+          <p>¡Claro! Envíame la foto de referencia por WhatsApp y te digo el precio y el tiempo estimado.</p>
+        </details>
+        <details>
+          <summary>¿Qué medios de pago aceptas?</summary>
+          <p>Efectivo, transferencia y otros medios. Pregúntame al agendar.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA FINAL / CONTACTO ============ -->
+  <section class="cta" id="contacto">
+    <div class="container cta__inner reveal">
+      <h2>¿Lista para unas uñas que te encanten?</h2>
+      <p>Escríbeme y te respondo lo antes posible para agendar tu cita.</p>
+      <a href="#" class="btn btn--light" data-wa="Hola! Quiero agendar una cita 💅">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
+        Escribir por WhatsApp
+      </a>
+      <div class="cta__info">
+        <p>📍 <span data-address>[Tu dirección o zona]</span></p>
+        <p>🕒 <span data-hours>Lunes a sábado · 9:00 a 19:00 · Con cita previa</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p>© <span id="year"></span> <span data-brand>Studio de Uñas</span>. Todos los derechos reservados.</p>
+      <div class="footer__links">
+        <a href="#" data-instagram>Instagram</a>
+        <a href="#" data-wa="Hola!">WhatsApp</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Botón flotante de WhatsApp -->
+  <a href="#" class="wa-float" data-wa="Hola! Quiero más información 💅" aria-label="Escribir por WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
+  </a>
+
+  <!-- Ícono de WhatsApp -->
+  <svg width="0" height="0" style="position:absolute">
+    <symbol id="i-wa" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.08c-.24.68-1.42 1.31-1.96 1.36-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.92-4.66-4.1-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.54-.34.72-.34h.52c.17 0 .39-.06.61.47.24.56.79 1.92.86 2.06.07.14.11.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.52 1.89 1.05.93 1.93 1.22 2.2 1.36.27.14.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.66-.17 1.34z"/>
+    </symbol>
+  </svg>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
