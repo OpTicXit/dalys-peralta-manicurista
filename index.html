@@ -17,13 +17,14 @@
   <meta property="og:locale" content="es_CO" />
   <meta name="twitter:card" content="summary" />
   <link rel="canonical" href="https://dalys-peralta-manicurista.vercel.app/" />
-  <meta name="theme-color" content="#fdf9f4" />
+  <meta name="theme-color" content="#0c0907" />
   <script>
     // Aplica el tema antes de pintar la página (evita un destello claro).
     (function () {
-      var t = localStorage.getItem("tema");
-      if (t !== "dark" && t !== "light") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      var t = localStorage.getItem("tema") === "light" ? "light" : "dark";
+      var a = localStorage.getItem("acento") === "pink" ? "pink" : "gold";
       document.documentElement.setAttribute("data-theme", t);
+      document.documentElement.setAttribute("data-accent", a);
     })();
   </script>
   <link rel="icon" type="image/png" href="assets/favicon.png" />
@@ -33,6 +34,46 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+
+  <!-- Ondas de seda de fondo (estilo oscuro) -->
+  <div class="silk" aria-hidden="true">
+    <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="silkA" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" style="stop-color:var(--silk-b)" stop-opacity="0" />
+          <stop offset=".35" style="stop-color:var(--silk-a)" stop-opacity=".55" />
+          <stop offset=".5" style="stop-color:var(--silk-c)" stop-opacity=".7" />
+          <stop offset=".68" style="stop-color:var(--silk-a)" stop-opacity=".45" />
+          <stop offset="1" style="stop-color:var(--silk-b)" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="silkB" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--silk-b)" stop-opacity="0" />
+          <stop offset=".4" style="stop-color:var(--silk-a)" stop-opacity=".4" />
+          <stop offset=".55" style="stop-color:var(--silk-c)" stop-opacity=".55" />
+          <stop offset="1" style="stop-color:var(--silk-b)" stop-opacity="0" />
+        </linearGradient>
+        <filter id="silkBlur"><feGaussianBlur stdDeviation="6" /></filter>
+        <!-- Más visible en los bordes, más tenue en el centro (donde va el texto) -->
+        <radialGradient id="silkFade" cx=".5" cy=".5" r=".75">
+          <stop offset="0" stop-color="#fff" stop-opacity=".18" />
+          <stop offset=".45" stop-color="#fff" stop-opacity=".45" />
+          <stop offset="1" stop-color="#fff" stop-opacity="1" />
+        </radialGradient>
+        <mask id="silkMask"><rect x="-200" y="-200" width="1400" height="1400" fill="url(#silkFade)" /></mask>
+      </defs>
+      <g mask="url(#silkMask)">
+      <g filter="url(#silkBlur)">
+        <path d="M-150,260 C120,120 300,470 560,360 S960,120 1150,250 L1150,420 C920,300 780,560 540,540 S120,330 -150,470 Z" fill="url(#silkA)" />
+        <path d="M-150,760 C140,600 400,880 640,730 S980,560 1150,660 L1150,800 C930,700 760,960 520,910 S110,780 -150,900 Z" fill="url(#silkB)" />
+        <path d="M-150,40 C200,-40 420,180 700,90 S1050,-20 1150,40 L1150,120 C980,80 820,230 640,200 S180,60 -150,150 Z" fill="url(#silkB)" opacity=".7" />
+      </g>
+      <g fill="none" style="stroke:var(--silk-c)" stroke-width="1.5" opacity=".35">
+        <path d="M-150,330 C120,190 300,540 560,430 S960,190 1150,320" />
+        <path d="M-150,830 C140,670 400,950 640,800 S980,630 1150,730" />
+      </g>
+      </g>
+    </svg>
+  </div>
 
   <!-- ============ NAV ============ -->
   <header class="nav" id="nav">
@@ -47,7 +88,8 @@
         <a href="#" class="btn btn--small" data-wa="Hola Dalys! Quiero agendar una cita 💅" data-wa-menu>Agendar</a>
       </nav>
       <div class="nav__right">
-        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar a modo oscuro">🌙</button>
+        <button class="theme-toggle accent-toggle" id="accentToggle" type="button" aria-label="Cambiar a estilo rosado"><span class="swatch"></span></button>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar a modo claro">☀️</button>
         <button class="nav__toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
           <span></span><span></span><span></span>
         </button>

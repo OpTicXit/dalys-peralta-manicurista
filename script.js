@@ -205,7 +205,13 @@
     const dark = t === "dark";
     themeBtn.textContent = dark ? "☀️" : "🌙";
     themeBtn.setAttribute("aria-label", dark ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
-    if (themeMeta) themeMeta.content = dark ? "#15100c" : "#fdf9f4";
+    updateMeta();
+  };
+  const updateMeta = () => {
+    if (!themeMeta) return;
+    const dark = root.getAttribute("data-theme") === "dark";
+    const pink = root.getAttribute("data-accent") === "pink";
+    themeMeta.content = dark ? (pink ? "#0e060b" : "#0c0907") : "#fdf9f4";
   };
   applyTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
   themeBtn.addEventListener("click", () => {
@@ -213,9 +219,19 @@
     localStorage.setItem("tema", next);
     applyTheme(next);
   });
-  // Si no eligió a mano, sigue el modo del celular.
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
-    if (!localStorage.getItem("tema")) applyTheme(e.matches ? "dark" : "light");
+  // Dorado / rosado
+  const accentBtn = document.getElementById("accentToggle");
+  const applyAccent = (a) => {
+    root.setAttribute("data-accent", a);
+    accentBtn.setAttribute("aria-label", a === "pink" ? "Cambiar a estilo dorado" : "Cambiar a estilo rosado");
+    accentBtn.title = a === "pink" ? "Estilo dorado" : "Estilo rosado";
+    updateMeta();
+  };
+  applyAccent(root.getAttribute("data-accent") === "pink" ? "pink" : "gold");
+  accentBtn.addEventListener("click", () => {
+    const next = root.getAttribute("data-accent") === "pink" ? "gold" : "pink";
+    localStorage.setItem("acento", next);
+    applyAccent(next);
   });
 
   // ---- Menú móvil ----
