@@ -140,9 +140,12 @@
     renderData();
   }
 
+  // Las rutas como "assets/..." son relativas a la página pública, no al panel.
+  const src = (url) => (/^(https?:)?\//.test(url) ? url : "../" + url);
+
   function thumb(url, empty = "Sin foto") {
     return url
-      ? `<div class="thumb has-img" style="background-image:url('${esc(url)}')"></div>`
+      ? `<div class="thumb has-img" style="background-image:url('${esc(src(url))}')"></div>`
       : `<div class="thumb">${empty}</div>`;
   }
 

@@ -28,7 +28,7 @@ En CapCut: importen los clips, pongan la pantalla final al cierre, agreguen text
 
 ## Volver a generar el video
 
-Si Dalys sube fotos reales desde su panel, el video puede regenerarse para que las muestre:
+Si Dalys cambia diseños o fotos desde su panel, el video puede regenerarse para mostrarlos:
 
 ```bash
 npm run dev            # en una terminal

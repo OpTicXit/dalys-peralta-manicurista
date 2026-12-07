@@ -27,7 +27,7 @@ window.SITE_CONFIG = {
   /**
    * DISEÑOS — cada uno es una tarjeta: foto → nombre → precio → descripción + técnica → botón.
    * Precio vacío = "Consultar"; descripción o técnica vacías no se muestran.
-   *   foto:        ruta de la imagen, ej. "assets/francesa.jpg" (vacío = recuadro de color)
+   *   foto:        ilustración o foto, ej. "assets/disenos/francesa.svg" (vacío = recuadro de color)
    *   precio:      ej. "$ 45.000" o "Desde $ 30.000"
    *   descripcion: qué es el diseño
    *   tecnica:     ej. "Semipermanente", "Tradicional", "Polygel", "Builder gel", "Base rubber"
@@ -35,7 +35,7 @@ window.SITE_CONFIG = {
   disenos: [
     {
       nombre: "Francesa clásica",
-      foto: "",
+      foto: "assets/disenos/francesa.svg",
       precio: "",
       descripcion: "Base natural con la punta en blanco fino. Elegante, discreta y combina con todo.",
       tecnica: "Semipermanente, polygel, builder gel o base rubber",
@@ -43,7 +43,7 @@ window.SITE_CONFIG = {
     },
     {
       nombre: "Baby boomer",
-      foto: "",
+      foto: "assets/disenos/baby-boomer.svg",
       precio: "",
       descripcion: "Degradado suave de rosado a blanco, sin líneas marcadas. Un look natural y muy delicado.",
       tecnica: "Semipermanente, polygel, builder gel o base rubber",
@@ -51,7 +51,7 @@ window.SITE_CONFIG = {
     },
     {
       nombre: "Cromado",
-      foto: "",
+      foto: "assets/disenos/cromado.svg",
       precio: "",
       descripcion: "Acabado efecto espejo con brillo metálico, en el tono que prefieras.",
       tecnica: "Semipermanente, polygel, builder gel o base rubber",
@@ -59,7 +59,7 @@ window.SITE_CONFIG = {
     },
     {
       nombre: "Pedicure",
-      foto: "",
+      foto: "assets/disenos/pedicure.svg",
       precio: "",
       descripcion: "Limpieza, limado y cuidado de cutícula de los pies, con el esmaltado que elijas.",
       tecnica: "Tradicional o semipermanente",
