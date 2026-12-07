@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<!--
+  Composición del video promocional vertical (1080×1920).
+  No se reproduce sola: marketing/video/render.mjs llama a render(t) cuadro por cuadro.
+  Se abre desde el servidor local (npm run dev) para poder mostrar la página dentro del celular.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; }
+  body {
+    font-family: Poppins, sans-serif;
+    color: #3d2c17;
+    background:
+      radial-gradient(circle at 85% 8%, #f6e3cb 0, transparent 45%),
+      radial-gradient(circle at 8% 92%, #f3dcc4 0, transparent 45%),
+      #fbf4ec;
+  }
+  .scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; text-align: center; opacity: 0; }
+  .serif { font-family: "Cormorant Garamond", serif; font-weight: 600; }
+  em { color: #b48a4f; }
+
+  /* Escena 1 */
+  #s1 { justify-content: center; padding-bottom: 180px; }
+  #s1 .logo { width: 640px; height: 640px; border-radius: 50%; object-fit: cover; border: 12px solid #fff; box-shadow: 0 40px 90px rgba(94,68,36,.28); }
+  #s1 h1 { font-size: 112px; line-height: 1.02; margin-top: 80px; }
+  #s1 .tag { font-size: 34px; letter-spacing: .3em; text-transform: uppercase; color: #94703b; margin-top: 30px; font-weight: 500; }
+
+  /* Escena 2 */
+  #s2 { justify-content: center; padding: 0 90px 220px; }
+  #s2 h2 { font-size: 128px; line-height: 1; }
+  #s2 .sub { font-size: 40px; color: #7a6c5f; margin: 40px 0 70px; }
+  #s2 .chips { display: flex; flex-direction: column; gap: 26px; align-items: center; }
+  #s2 .chip { font-size: 52px; font-weight: 500; color: #5e4424; background: #fff; border: 3px solid #e6d3b8; padding: 22px 64px; border-radius: 999px; box-shadow: 0 14px 34px rgba(94,68,36,.12); }
+
+  /* Escenas 3 y 4: celular */
+  #phoneScene { padding-top: 110px; }
+  .caption { height: 210px; position: relative; width: 100%; }
+  .caption p { position: absolute; inset: 0; font-size: 70px; line-height: 1.05; display: flex; align-items: center; justify-content: center; padding: 0 60px; }
+  .phone {
+    position: relative; width: 762px; height: 1600px; border-radius: 96px; background: #1b1410;
+    padding: 20px; box-shadow: 0 50px 100px rgba(40,25,10,.35), inset 0 0 0 3px #3a2c20;
+  }
+  .phone__screen { width: 722px; height: 1560px; border-radius: 78px; overflow: hidden; position: relative; background: #fff; }
+  .phone iframe { width: 390px; height: 843px; border: 0; transform: scale(1.8513); transform-origin: 0 0; display: block; }
+  .notch { position: absolute; top: 34px; left: 50%; width: 200px; height: 52px; margin-left: -100px; background: #1b1410; border-radius: 30px; z-index: 3; }
+  .tap { position: absolute; width: 130px; height: 130px; margin: -65px 0 0 -65px; border-radius: 50%; background: rgba(180,138,79,.35); border: 6px solid rgba(180,138,79,.9); z-index: 4; opacity: 0; pointer-events: none; }
+
+  /* Escena 5 */
+  #s5 { padding: 120px 90px 0; }
+  #s5 .logo { width: 380px; height: 380px; border-radius: 50%; object-fit: cover; border: 10px solid #fff; box-shadow: 0 30px 70px rgba(94,68,36,.25); }
+  #s5 h2 { font-size: 104px; line-height: 1; margin-top: 50px; }
+  #s5 .sub { font-size: 36px; color: #7a6c5f; margin-top: 20px; }
+  #s5 .qr { margin-top: 50px; background: #fff; padding: 30px; border-radius: 40px; box-shadow: 0 20px 50px rgba(94,68,36,.15); display: flex; flex-direction: column; align-items: center; }
+  #s5 .qr img { width: 360px; height: 360px; display: block; }
+  #s5 .qr span { margin-top: 16px; font-size: 27px; font-weight: 500; color: #94703b; letter-spacing: .08em; text-transform: uppercase; }
+  #s5 .wa { margin-top: 50px; display: flex; align-items: center; gap: 22px; background: #25d366; color: #fff; font-size: 58px; font-weight: 600; padding: 26px 60px; border-radius: 999px; box-shadow: 0 16px 40px rgba(37,211,102,.35); }
+  #s5 .wa svg { width: 64px; height: 64px; }
+  #s5 .url { margin-top: 30px; font-size: 34px; font-weight: 500; color: #5e4424; }
+</style>
+</head>
+<body>
+  <section class="scene" id="s1">
+    <img class="logo" src="../../assets/logo.jpg" alt="" />
+    <h1 class="serif">Belleza en tus<br /><em>manos y pies</em></h1>
+    <p class="tag">Manicurista</p>
+  </section>
+
+  <section class="scene" id="s2">
+    <h2 class="serif">Manicure<br /><em>&amp; Pedicure</em></h2>
+    <p class="sub">Trabajo con:</p>
+    <div class="chips">
+      <span class="chip">Tradicional</span>
+      <span class="chip">Semipermanente</span>
+      <span class="chip">Polygel</span>
+      <span class="chip">Builder gel</span>
+      <span class="chip">Base rubber</span>
+    </div>
+  </section>
+
+  <section class="scene" id="phoneScene">
+    <div class="caption">
+      <p class="serif" id="cap1"><span>Mira mis diseños<br /><em>y pregunta precios</em></span></p>
+      <p class="serif" id="cap2"><span>Escríbeme y agenda<br /><em>en segundos</em></span></p>
+    </div>
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="phone__screen">
+        <iframe id="site" src="/"></iframe>
+        <div class="tap" id="tap"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="s5">
+    <img class="logo" src="../../assets/logo.jpg" alt="" />
+    <h2 class="serif">Agenda tu cita<br /><em>hoy mismo</em></h2>
+    <p class="sub">Manicure · Pedicure · Uñas en gel</p>
+    <div class="qr"><img id="qrImg" src="../qr-dalys-peralta.svg" alt="" /><span>Escanea y mira mis diseños</span></div>
+    <div class="wa">
+      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.08c-.24.68-1.42 1.31-1.96 1.36-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.92-4.66-4.1-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.54-.34.72-.34h.52c.17 0 .39-.06.61.47.24.56.79 1.92.86 2.06.07.14.11.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.52 1.89 1.05.93 1.93 1.22 2.2 1.36.27.14.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.66-.17 1.34z"/></svg>
+      305 234 2989
+    </div>
+    <p class="url">dalys-peralta-manicurista.vercel.app</p>
+  </section>
+
+<script>
+  const DURATION = 22;
+  const $ = (s) => document.querySelector(s);
+  const clamp = (x) => Math.min(1, Math.max(0, x));
+  const ease = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const out = (x) => 1 - Math.pow(1 - clamp(x), 3);
+  const prog = (t, a, b) => clamp((t - a) / (b - a));
+  // Opacidad de una escena entre a y b, con fundido de f segundos.
+  const vis = (t, a, b, f = 0.5) => Math.min(prog(t, a - f / 2, a + f / 2), 1 - prog(t, b - f / 2, b + f / 2));
+  const set = (el, o, ty = 0, sc = 1) => { el.style.opacity = o; el.style.transform = `translateY(${ty}px) scale(${sc})`; };
+
+  // Recorrido por la página: [segundo, posición de scroll en px de la página]
+  let scrollPath = [[7.5, 0], [9, 0], [12.5, 900], [14.2, 900]];
+  let menuOpen = false;
+
+  function siteDoc() { return $("#site").contentDocument; }
+
+  /** Prepara la página del celular: muestra todo y calcula a dónde bajar. */
+  window.prepare = async () => {
+    const doc = siteDoc();
+    doc.querySelectorAll(".reveal").forEach((e) => e.classList.add("is-visible"));
+    const style = doc.createElement("style");
+    style.textContent = "*{transition:none!important;animation:none!important;scroll-behavior:auto!important} .card__photo-ph{display:none!important}";
+    doc.head.appendChild(style);
+    const target = doc.querySelector("#servicios");
+    const y = target.getBoundingClientRect().top + doc.defaultView.scrollY - 70;
+    scrollPath = [[7.5, 0], [9, 0], [12.4, y], [14.3, y + 640]];
+    await document.fonts.ready;
+  };
+
+  function scrollAt(t) {
+    const p = scrollPath;
+    if (t <= p[0][0]) return p[0][1];
+    for (let i = 1; i < p.length; i++) {
+      if (t <= p[i][0]) return p[i - 1][1] + (p[i][1] - p[i - 1][1]) * ease((t - p[i - 1][0]) / (p[i][0] - p[i - 1][0]));
+    }
+    return p[p.length - 1][1];
+  }
+
+  window.render = (t) => {
+    // Escena 1: logo
+    const v1 = vis(t, -1, 3.5);
+    $("#s1").style.opacity = v1;
+    set($("#s1 .logo"), out(prog(t, 0, 1.1)), 0, 0.82 + 0.18 * out(prog(t, 0, 1.4)));
+    set($("#s1 h1"), out(prog(t, 0.9, 1.7)), 40 * (1 - out(prog(t, 0.9, 1.7))));
+    set($("#s1 .tag"), out(prog(t, 1.5, 2.2)), 30 * (1 - out(prog(t, 1.5, 2.2))));
+
+    // Escena 2: servicios y técnicas
+    $("#s2").style.opacity = vis(t, 3.5, 7.5);
+    set($("#s2 h2"), out(prog(t, 3.4, 4.1)), 50 * (1 - out(prog(t, 3.4, 4.1))));
+    set($("#s2 .sub"), out(prog(t, 4.0, 4.5)));
+    document.querySelectorAll("#s2 .chip").forEach((c, i) => {
+      const k = out(prog(t, 4.4 + i * 0.32, 4.85 + i * 0.32));
+      set(c, k, 0, 0.7 + 0.3 * k);
+    });
+
+    // Escenas 3 y 4: celular con la página
+    const vp = vis(t, 7.5, 18);
+    $("#phoneScene").style.opacity = vp;
+    set($(".phone"), 1, 120 * (1 - out(prog(t, 7.3, 8.3))));
+    set($("#cap1"), Math.min(out(prog(t, 7.6, 8.3)), 1 - prog(t, 14.2, 14.6)));
+    set($("#cap2"), out(prog(t, 14.6, 15.1)));
+    const doc = siteDoc();
+    if (doc && doc.defaultView) {
+      doc.defaultView.scrollTo(0, scrollAt(t));
+      const wantMenu = t >= 14.6 && t < 18.5;
+      if (wantMenu !== menuOpen) {
+        if (wantMenu) doc.querySelector(".wa-float").click();
+        else doc.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+        menuOpen = wantMenu;
+      }
+      // Toque sobre "Agendar una cita"
+      const tap = $("#tap");
+      const opt = doc.querySelector(".wa-menu__opt");
+      if (opt && menuOpen) {
+        const r = opt.getBoundingClientRect();
+        const s = 1.8513;
+        tap.style.left = (r.left + r.width * 0.3) * s + "px";
+        tap.style.top = (r.top + r.height / 2) * s + "px";
+      }
+      const k = prog(t, 16.2, 17.2);
+      tap.style.opacity = k > 0 && k < 1 ? Math.sin(k * Math.PI) : 0;
+      tap.style.transform = `scale(${0.6 + 0.6 * k})`;
+      if (opt) opt.style.background = t > 16.5 && t < 18.5 ? "#f6ece0" : "";
+    }
+
+    // Escena 5: cierre
+    $("#s5").style.opacity = vis(t, 18, 99);
+    set($("#s5 .logo"), out(prog(t, 17.9, 18.6)), 0, 0.85 + 0.15 * out(prog(t, 17.9, 18.8)));
+    set($("#s5 h2"), out(prog(t, 18.3, 18.9)), 40 * (1 - out(prog(t, 18.3, 18.9))));
+    set($("#s5 .sub"), out(prog(t, 18.6, 19.1)));
+    set($("#s5 .qr"), out(prog(t, 18.9, 19.5)), 0, 0.85 + 0.15 * out(prog(t, 18.9, 19.5)));
+    const pulse = 1 + 0.04 * Math.sin(Math.max(0, t - 19.8) * 5);
+    set($("#s5 .wa"), out(prog(t, 19.3, 19.8)), 30 * (1 - out(prog(t, 19.3, 19.8))), pulse);
+    set($("#s5 .url"), out(prog(t, 19.6, 20.1)));
+  };
+  window.DURATION = DURATION;
+</script>
+</body>
+</html>
