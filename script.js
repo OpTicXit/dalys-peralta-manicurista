@@ -1,6 +1,43 @@
 (function () {
   const cfg = window.SITE_CONFIG || {};
   const phone = String(cfg.whatsapp || "").replace(/\D/g, "");
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const PEND = '<span class="pending">Pendiente</span>';
+
+  // ---- Tarjetas de diseños ----
+  const grid = document.getElementById("designsGrid");
+  (cfg.disenos || []).forEach((d) => {
+    const [c1, c2] = d.colores || ["#f8e9e7", "#c76b7e"];
+    const foto = d.foto
+      ? `<img src="${esc(d.foto)}" alt="${esc(d.nombre)}" loading="lazy">`
+      : `<span class="card__photo-ph">Foto pendiente</span>`;
+    const msg = `Hola! Me interesa agendar: ${d.nombre} 💅`;
+    grid.insertAdjacentHTML("beforeend", `
+      <article class="card card--design reveal">
+        <div class="card__photo" style="--g1:${esc(c1)};--g2:${esc(c2)}">${foto}</div>
+        <div class="card__body">
+          <h3>${esc(d.nombre)}</h3>
+          <p class="card__price">${d.precio ? esc(d.precio) : `Precio: ${PEND}`}</p>
+          <p class="card__desc">${d.descripcion ? esc(d.descripcion) : `Descripción: ${PEND}`}</p>
+          <p class="card__tech"><strong>Técnica:</strong> ${d.tecnica ? esc(d.tecnica) : PEND}</p>
+          <a href="#" class="btn btn--outline" data-wa="${esc(msg)}">Agendar</a>
+        </div>
+      </article>`);
+  });
+
+  // ---- Opiniones (solo si hay reseñas reales cargadas) ----
+  const reviews = cfg.opiniones || [];
+  if (reviews.length) {
+    document.getElementById("testimonios").hidden = false;
+    const rg = document.getElementById("reviewsGrid");
+    reviews.forEach((r) =>
+      rg.insertAdjacentHTML("beforeend", `
+        <blockquote class="quote reveal">
+          <p>“${esc(r.texto)}”</p>
+          <footer>— ${esc(r.nombre || "")}</footer>
+        </blockquote>`)
+    );
+  }
 
   // ---- Enlaces de WhatsApp con mensaje pre-escrito ----
   document.querySelectorAll("[data-wa]").forEach((el) => {

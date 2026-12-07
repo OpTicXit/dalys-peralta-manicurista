@@ -20,4 +20,28 @@ window.SITE_CONFIG = {
   // Dirección / zona y horario
   address: "[Tu dirección o zona]",
   hours: "Lunes a sábado · 9:00 a 19:00 · Con cita previa",
+
+  /**
+   * DISEÑOS — cada uno es una tarjeta: foto → nombre → precio → descripción + técnica → botón.
+   * Lo que dejes en "" se muestra como "Pendiente".
+   *   foto:        ruta de la imagen, ej. "assets/francesa.jpg" (vacío = recuadro de color)
+   *   precio:      ej. "$ 45.000" o "Desde $ 30.000"
+   *   descripcion: qué es el diseño
+   *   tecnica:     ej. "Semipermanente", "Acrílico", "Polygel", "Gel builder"
+   */
+  disenos: [
+    { nombre: "Francesa clásica", foto: "", precio: "", descripcion: "", tecnica: "", colores: ["#f3d3cf", "#e8a0a8"] },
+    { nombre: "Baby boomer",      foto: "", precio: "", descripcion: "", tecnica: "", colores: ["#fbe3e8", "#f19cb0"] },
+    { nombre: "Cromado",          foto: "", precio: "", descripcion: "", tecnica: "", colores: ["#c76b7e", "#8e3b55"] },
+    { nombre: "Nude con dorado",  foto: "", precio: "", descripcion: "", tecnica: "", colores: ["#f7e7dc", "#d9b48f"] },
+    { nombre: "Nail art a mano",  foto: "", precio: "", descripcion: "", tecnica: "", colores: ["#e9d5f0", "#b08bc2"] },
+    { nombre: "Pedicure",         foto: "", precio: "", descripcion: "", tecnica: "", colores: ["#fde2d4", "#e9a07f"] },
+  ],
+
+  /**
+   * OPINIONES — solo reseñas reales de clientas (con su permiso).
+   * Mientras la lista esté vacía, la sección no aparece en la página.
+   * Ejemplo: { texto: "Me encantaron, duraron 3 semanas perfectas.", nombre: "Laura M." }
+   */
+  opiniones: [],
 };

@@ -109,65 +109,16 @@
     </div>
   </section>
 
-  <!-- ============ SERVICIOS ============ -->
+  <!-- ============ DISEÑOS Y PRECIOS ============ -->
+  <!-- Las tarjetas se generan desde la lista "disenos" en config.js -->
   <section class="section services" id="servicios">
     <div class="container">
       <div class="section__head reveal">
-        <p class="eyebrow">Servicios</p>
+        <p class="eyebrow">Diseños y precios</p>
         <h2>¿Qué te hacemos hoy?</h2>
-        <p>Precios de referencia. El valor final puede variar según el largo y el diseño.</p>
+        <p>Elige el tipo de diseño y agenda directo por WhatsApp.</p>
       </div>
-
-      <div class="grid services__grid">
-        <article class="card reveal">
-          <div class="card__icon">✨</div>
-          <h3>Manicure tradicional</h3>
-          <p>Limado, cutícula, hidratación y esmaltado tradicional.</p>
-          <div class="card__meta"><span class="price">$ 00.000</span><span>45 min</span></div>
-          <a href="#" class="btn btn--outline" data-wa="Hola! Me interesa agendar: Manicure tradicional">Agendar</a>
-        </article>
-
-        <article class="card reveal">
-          <div class="card__icon">💎</div>
-          <h3>Esmaltado semipermanente</h3>
-          <p>Color brillante que dura hasta 3 semanas sin descascararse.</p>
-          <div class="card__meta"><span class="price">$ 00.000</span><span>60 min</span></div>
-          <a href="#" class="btn btn--outline" data-wa="Hola! Me interesa agendar: Esmaltado semipermanente">Agendar</a>
-        </article>
-
-        <article class="card card--featured reveal">
-          <span class="tag">Más pedido</span>
-          <div class="card__icon">💅</div>
-          <h3>Uñas acrílicas / Polygel</h3>
-          <p>Extensión con la forma y largo que quieras. Incluye diseño básico.</p>
-          <div class="card__meta"><span class="price">$ 00.000</span><span>2 h</span></div>
-          <a href="#" class="btn" data-wa="Hola! Me interesa agendar: Uñas acrílicas / Polygel">Agendar</a>
-        </article>
-
-        <article class="card reveal">
-          <div class="card__icon">🎨</div>
-          <h3>Nail art</h3>
-          <p>Diseños a mano alzada, francesas, cromados, piedras y más.</p>
-          <div class="card__meta"><span class="price">Desde $ 0.000</span><span>Variable</span></div>
-          <a href="#" class="btn btn--outline" data-wa="Hola! Quiero cotizar un diseño de nail art (te envío referencia)">Cotizar diseño</a>
-        </article>
-
-        <article class="card reveal">
-          <div class="card__icon">🦶</div>
-          <h3>Pedicure spa</h3>
-          <p>Exfoliación, hidratación profunda, cutícula y esmaltado.</p>
-          <div class="card__meta"><span class="price">$ 00.000</span><span>60 min</span></div>
-          <a href="#" class="btn btn--outline" data-wa="Hola! Me interesa agendar: Pedicure spa">Agendar</a>
-        </article>
-
-        <article class="card reveal">
-          <div class="card__icon">🔄</div>
-          <h3>Retoque / Retiro</h3>
-          <p>Mantenimiento de tus uñas o retiro seguro sin dañar la uña natural.</p>
-          <div class="card__meta"><span class="price">$ 00.000</span><span>45 min</span></div>
-          <a href="#" class="btn btn--outline" data-wa="Hola! Me interesa agendar: Retoque / Retiro">Agendar</a>
-        </article>
-      </div>
+      <div class="grid services__grid" id="designsGrid"></div>
     </div>
   </section>
 
@@ -227,27 +178,14 @@
   </section>
 
   <!-- ============ TESTIMONIOS ============ -->
-  <!-- Reemplaza estos textos por reseñas reales de tus clientas (con su permiso). -->
-  <section class="section testimonials" id="testimonios">
+  <!-- Se muestra solo cuando hay reseñas reales cargadas en "opiniones" en config.js -->
+  <section class="section testimonials" id="testimonios" hidden>
     <div class="container">
       <div class="section__head reveal">
         <p class="eyebrow">Opiniones</p>
         <h2>Lo que dicen mis clientas</h2>
       </div>
-      <div class="grid testimonials__grid">
-        <blockquote class="quote reveal">
-          <p>“[Reseña de una clienta real. Ejemplo: me duraron perfectas tres semanas.]”</p>
-          <footer>— Nombre de la clienta</footer>
-        </blockquote>
-        <blockquote class="quote reveal">
-          <p>“[Reseña de una clienta real. Ejemplo: le llevé una foto y quedó igual.]”</p>
-          <footer>— Nombre de la clienta</footer>
-        </blockquote>
-        <blockquote class="quote reveal">
-          <p>“[Reseña de una clienta real. Ejemplo: el lugar es súper limpio y cómodo.]”</p>
-          <footer>— Nombre de la clienta</footer>
-        </blockquote>
-      </div>
+      <div class="grid testimonials__grid" id="reviewsGrid"></div>
     </div>
   </section>
 
