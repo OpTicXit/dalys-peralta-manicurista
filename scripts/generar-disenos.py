@@ -1,5 +1,6 @@
 """
 Genera las ilustraciones (SVG) de las tarjetas de diseños en assets/disenos/.
+(Ya no se usan: las tarjetas tienen fotos de banco, ver CREDITOS-FOTOS.md.)
 Uso: python3 scripts/generar-disenos.py
 """
 from pathlib import Path

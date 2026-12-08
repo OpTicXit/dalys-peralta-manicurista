@@ -27,7 +27,9 @@ window.SITE_CONFIG = {
   /**
    * DISEÑOS — cada uno es una tarjeta: foto → nombre → precio → descripción + técnica → botón.
    * Precio vacío = "Consultar"; descripción o técnica vacías no se muestran.
-   *   foto:        ilustración o foto, ej. "assets/disenos/francesa.svg" (vacío = recuadro de color)
+   *   foto:        foto, ej. "assets/disenos/francesa.jpg" (vacío = recuadro de color).
+   *                Las fotos de assets/disenos/ son de banco (licencia libre) y salen con la
+   *                etiqueta "Foto de referencia"; ver CREDITOS-FOTOS.md
    *   precio:      ej. "$ 45.000" o "Desde $ 30.000"
    *   descripcion: qué es el diseño
    *   tecnica:     ej. "Semipermanente", "Tradicional", "Polygel", "Builder gel", "Base rubber"
@@ -35,7 +37,7 @@ window.SITE_CONFIG = {
   disenos: [
     {
       nombre: "Francesa clásica",
-      foto: "assets/disenos/francesa.svg",
+      foto: "assets/disenos/francesa.jpg",
       precio: "",
       descripcion: "Base natural con la punta en blanco fino. Elegante, discreta y combina con todo.",
       tecnica: "Semipermanente, polygel, builder gel o base rubber",
@@ -43,7 +45,7 @@ window.SITE_CONFIG = {
     },
     {
       nombre: "Baby boomer",
-      foto: "assets/disenos/baby-boomer.svg",
+      foto: "assets/disenos/baby-boomer.jpg",
       precio: "",
       descripcion: "Degradado suave de rosado a blanco, sin líneas marcadas. Un look natural y muy delicado.",
       tecnica: "Semipermanente, polygel, builder gel o base rubber",
@@ -51,7 +53,7 @@ window.SITE_CONFIG = {
     },
     {
       nombre: "Cromado",
-      foto: "assets/disenos/cromado.svg",
+      foto: "assets/disenos/cromado.jpg",
       precio: "",
       descripcion: "Acabado efecto espejo con brillo metálico, en el tono que prefieras.",
       tecnica: "Semipermanente, polygel, builder gel o base rubber",
@@ -59,7 +61,7 @@ window.SITE_CONFIG = {
     },
     {
       nombre: "Pedicure",
-      foto: "assets/disenos/pedicure.svg",
+      foto: "assets/disenos/pedicure.jpg",
       precio: "",
       descripcion: "Limpieza, limado y cuidado de cutícula de los pies, con el esmaltado que elijas.",
       tecnica: "Tradicional o semipermanente",

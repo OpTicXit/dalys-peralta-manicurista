@@ -22,7 +22,9 @@
   (cfg.disenos || []).forEach((d, i) => {
     const [c1, c2] = d.colores || PALETTE[i % PALETTE.length];
     const foto = d.foto
-      ? `<img src="${esc(d.foto)}" alt="${esc(d.nombre)}" loading="lazy">`
+      ? `<img src="${esc(d.foto)}" alt="${esc(d.nombre)}" loading="lazy">` +
+        // Fotos de banco incluidas en la página: se aclara que no son trabajos de Dalys
+        (d.foto.startsWith("assets/disenos/") ? `<span class="card__ref">Foto de referencia</span>` : "")
       : `<span class="card__photo-ph">Foto pendiente</span>`;
     const msg = `Hola Dalys! Quiero agendar el diseño ${d.nombre} 💅`;
     grid.insertAdjacentHTML("beforeend", `

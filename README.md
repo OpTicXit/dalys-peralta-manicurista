@@ -64,7 +64,7 @@ En local el contenido y las fotos se guardan en `.local-store/` (no se sube a Gi
 | `config.js` | Número de WhatsApp, nombre y valores iniciales (los usa la página hasta el primer guardado del panel) |
 | `admin/` | El panel de Dalys |
 | `api/` | Funciones de Vercel: leer/guardar contenido, subir fotos, verificar contraseña |
-| `assets/` | Logo e ícono |
+| `assets/` | Logo, ícono y fotos de referencia de los diseños (`assets/disenos/`, créditos en `CREDITOS-FOTOS.md`) |
 | `marketing/` | QR, pantalla final y video promocional vertical (no se publican en la página) |
 
 
