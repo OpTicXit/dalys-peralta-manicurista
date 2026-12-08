@@ -40,6 +40,16 @@
   #s2 .chips { display: flex; flex-direction: column; gap: 26px; align-items: center; }
   #s2 .chip { font-size: 52px; font-weight: 500; color: #f3cf8e; background: rgba(24,18,13,.82); border: 3px solid rgba(212,165,94,.75); padding: 22px 64px; border-radius: 999px; box-shadow: 0 14px 34px rgba(0,0,0,.5), 0 0 26px rgba(212,165,94,.25), inset 0 0 18px rgba(212,165,94,.12); }
 
+  /* Escena de diseños */
+  #sD { justify-content: center; padding: 0 70px 120px; }
+  #sD h2 { font-size: 112px; line-height: 1; margin-bottom: 70px; }
+  #sD .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; width: 100%; }
+  #sD .dcard { background: rgba(24,18,13,.85); border: 3px solid rgba(212,165,94,.7); border-radius: 40px; overflow: hidden; box-shadow: 0 24px 50px rgba(0,0,0,.55), 0 0 30px rgba(212,165,94,.2); }
+  #sD .dcard .ph { position: relative; aspect-ratio: 4 / 3; }
+  #sD .dcard img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #sD .dcard .name { font-size: 48px; padding: 22px 10px 26px; color: #f3cf8e; }
+  #sD .ref { margin-top: 44px; font-size: 26px; color: #a8957a; letter-spacing: .06em; }
+
   /* Escenas 3 y 4: celular */
   #phoneScene { padding-top: 110px; }
   .caption { height: 210px; position: relative; width: 100%; }
@@ -116,6 +126,17 @@
     </div>
   </section>
 
+  <section class="scene" id="sD">
+    <h2 class="serif">Elige tu<br /><em>diseño</em></h2>
+    <div class="grid">
+      <div class="dcard"><div class="ph"><img src="../../assets/disenos/francesa.jpg" alt="" /></div><p class="name serif">Francesa clásica</p></div>
+      <div class="dcard"><div class="ph"><img src="../../assets/disenos/baby-boomer.jpg" alt="" /></div><p class="name serif">Baby boomer</p></div>
+      <div class="dcard"><div class="ph"><img src="../../assets/disenos/cromado.jpg" alt="" /></div><p class="name serif">Cromado</p></div>
+      <div class="dcard"><div class="ph"><img src="../../assets/disenos/pedicure.jpg" alt="" /></div><p class="name serif">Pedicure</p></div>
+    </div>
+    <p class="ref">Fotos de referencia</p>
+  </section>
+
   <section class="scene" id="phoneScene">
     <div class="caption">
       <p class="serif" id="cap1"><span>Mira mis diseños<br /><em>y pregunta precios</em></span></p>
@@ -143,7 +164,9 @@
   </section>
 
 <script>
-  const DURATION = 22;
+  // Escena de diseños: de 7,5 a 12 s. Todo lo que sigue se corre DESIGNS segundos.
+  const DESIGNS = 4.5;
+  const DURATION = 22 + DESIGNS;
   const $ = (s) => document.querySelector(s);
   const clamp = (x) => Math.min(1, Math.max(0, x));
   const ease = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
@@ -164,7 +187,7 @@
     const doc = siteDoc();
     doc.querySelectorAll(".reveal").forEach((e) => e.classList.add("is-visible"));
     const style = doc.createElement("style");
-    style.textContent = "*{transition:none!important;animation:none!important;scroll-behavior:auto!important} .card__photo-ph{display:none!important}";
+    style.textContent = "*{transition:none!important;animation:none!important;scroll-behavior:auto!important} .card__photo-ph{display:none!important} #galeria{display:none!important}";
     doc.head.appendChild(style);
     const target = doc.querySelector("#servicios");
     const y = target.getBoundingClientRect().top + doc.defaultView.scrollY - 70;
@@ -201,6 +224,18 @@
       const k = out(prog(t, 4.4 + i * 0.32, 4.85 + i * 0.32));
       set(c, k, 0, 0.7 + 0.3 * k);
     });
+
+    // Escena de diseños
+    $("#sD").style.opacity = vis(t, 7.5, 12);
+    set($("#sD h2"), out(prog(t, 7.4, 8.1)), 50 * (1 - out(prog(t, 7.4, 8.1))));
+    document.querySelectorAll("#sD .dcard").forEach((c, i) => {
+      const k = out(prog(t, 8.0 + i * 0.35, 8.6 + i * 0.35));
+      set(c, k, 60 * (1 - k), 0.85 + 0.15 * k);
+    });
+    set($("#sD .ref"), out(prog(t, 9.6, 10.1)));
+
+    // De aquí en adelante, el tiempo original del video (antes de la escena de diseños)
+    t -= DESIGNS;
 
     // Escenas 3 y 4: celular con la página
     const vp = vis(t, 7.5, 18);

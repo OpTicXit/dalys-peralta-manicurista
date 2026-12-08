@@ -1,14 +1,17 @@
 # Video promocional vertical (9:16 · 1080×1920)
 
-## Versión lista: `video-promocional.mp4` (22 s, estilo oscuro dorado, sin música)
+## Versión lista: `video-promocional.mp4` (26,5 s, estilo oscuro dorado, sin música)
 
 | Segundos | Qué se ve | Texto en pantalla |
 |---|---|---|
 | 0 – 3,5 | Logo que aparece | Belleza en tus manos y pies · Manicurista |
 | 3,5 – 7,5 | Servicios y técnicas | Manicure & Pedicure · Tradicional, Semipermanente, Polygel, Builder gel, Base rubber |
-| 7,5 – 14,5 | La página en un celular, bajando hasta los diseños | Mira mis diseños y pregunta precios |
-| 14,5 – 18 | Menú de WhatsApp y toque en "Agendar una cita" | Escríbeme y agenda en segundos |
-| 18 – 22 | Cierre | Agenda tu cita hoy mismo · QR · +57 305 234 2989 · dirección de la página |
+| 7,5 – 12 | Las 4 fotos de los diseños | Elige tu diseño · Francesa clásica, Baby boomer, Cromado, Pedicure · "Fotos de referencia" |
+| 12 – 19 | La página en un celular, bajando hasta los diseños | Mira mis diseños y pregunta precios |
+| 19 – 22,5 | Menú de WhatsApp y toque en "Agendar una cita" | Escríbeme y agenda en segundos |
+| 22,5 – 26,5 | Cierre | Agenda tu cita hoy mismo · QR · +57 305 234 2989 · dirección de la página |
+
+"Mis trabajos" no sale en el video a propósito: queda para que el cliente lo descubra en la página.
 
 **Música:** agrégala al subirlo en TikTok, Instagram o CapCut (usa un audio de la biblioteca de la app
 para evitar problemas de derechos).
