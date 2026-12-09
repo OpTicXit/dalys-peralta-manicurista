@@ -1,5 +1,5 @@
 /** Deja pasar solo los campos esperados, con límites de tamaño. */
-const str = (v, max = 300) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+export const str = (v, max = 300) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 const photo = (v) => {
   if (typeof v !== "string" || !v) return "";
@@ -9,6 +9,12 @@ const photo = (v) => {
   } catch {
     return "";
   }
+};
+
+/** 1 a 5 estrellas; 0 = sin calificación. */
+export const stars = (v) => {
+  const n = Math.round(Number(v));
+  return n >= 1 && n <= 5 ? n : 0;
 };
 
 const list = (v, max, fn) => (Array.isArray(v) ? v.slice(0, max).map(fn) : []);
@@ -28,7 +34,11 @@ export function sanitizeContent(input) {
       tecnica: str(d?.tecnica, 200),
     })).filter((d) => d.nombre),
     galeria: list(c.galeria, 300, (g) => ({ foto: photo(g?.foto), titulo: str(g?.titulo, 80) })).filter((g) => g.foto),
-    opiniones: list(c.opiniones, 60, (o) => ({ texto: str(o?.texto, 500), nombre: str(o?.nombre, 60) })).filter((o) => o.texto),
+    opiniones: list(c.opiniones, 100, (o) => ({
+      texto: str(o?.texto, 500),
+      nombre: str(o?.nombre, 60),
+      estrellas: stars(o?.estrellas),
+    })).filter((o) => o.texto),
     updatedAt: new Date().toISOString(),
   };
 }

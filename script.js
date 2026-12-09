@@ -88,19 +88,61 @@
   if (!cfg.address) document.querySelectorAll("[data-address-row]").forEach((el) => el.remove());
   if (!cfg.hours) document.querySelectorAll("[data-hours-row]").forEach((el) => el.remove());
 
-  // ---- Opiniones (solo si hay reseñas reales cargadas) ----
+  // ---- Opiniones (reseñas aprobadas por Dalys) ----
+  const starsHtml = (n) =>
+    `<span class="stars" role="img" aria-label="${n} de 5 estrellas">${"★".repeat(n)}<span class="stars__off">${"★".repeat(5 - n)}</span></span>`;
   const reviews = cfg.opiniones || [];
-  if (reviews.length) {
-    document.getElementById("testimonios").hidden = false;
-    const rg = document.getElementById("reviewsGrid");
-    reviews.forEach((r) =>
-      rg.insertAdjacentHTML("beforeend", `
-        <blockquote class="quote reveal">
-          <p>“${esc(r.texto)}”</p>
-          <footer>— ${esc(r.nombre || "")}</footer>
-        </blockquote>`)
-    );
+  const rg = document.getElementById("reviewsGrid");
+  reviews.forEach((r) =>
+    rg.insertAdjacentHTML("beforeend", `
+      <blockquote class="quote reveal">
+        ${r.estrellas ? starsHtml(r.estrellas) : ""}
+        <p>“${esc(r.texto)}”</p>
+        <footer>— ${esc(r.nombre || "")}</footer>
+      </blockquote>`)
+  );
+  rg.hidden = !reviews.length;
+  const rated = reviews.filter((r) => r.estrellas);
+  if (rated.length) {
+    const avg = rated.reduce((s, r) => s + r.estrellas, 0) / rated.length;
+    const summary = document.getElementById("ratingSummary");
+    summary.innerHTML = `${starsHtml(Math.round(avg))} <strong>${avg.toFixed(1).replace(".", ",")}</strong> de 5 · ${rated.length} ${rated.length === 1 ? "opinión" : "opiniones"}`;
+    summary.hidden = false;
   }
+
+  // ---- Formulario para dejar una reseña ----
+  const form = document.getElementById("reviewForm");
+  const formMsg = document.getElementById("reviewMsg");
+  const openedAt = Date.now();
+  const showMsg = (text, kind = "") => {
+    formMsg.textContent = text;
+    formMsg.className = "review-form__msg" + (kind ? " is-" + kind : "");
+  };
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    if (!data.estrellas) return showMsg("Elige cuántas estrellas le das.", "error");
+    if (!String(data.nombre || "").trim()) return showMsg("Escribe tu nombre.", "error");
+    if (String(data.texto || "").trim().length < 5) return showMsg("Cuéntame un poco más en tu comentario.", "error");
+    const btn = form.querySelector("button[type=submit]");
+    btn.disabled = true;
+    showMsg("Enviando…");
+    try {
+      const res = await fetch("/api/resenas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...data, t: openedAt }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || "No se pudo enviar");
+      form.reset();
+      showMsg("¡Gracias! 💖 Tu opinión llegó y aparecerá aquí cuando la revise.", "ok");
+    } catch (err) {
+      showMsg(err.message === "Failed to fetch" ? "No hay conexión. Intenta de nuevo." : err.message, "error");
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   // ---- "Preguntar" en cada técnica ----
   const techniques = [...document.querySelectorAll(".tech h3")].map((h) => h.textContent.trim());

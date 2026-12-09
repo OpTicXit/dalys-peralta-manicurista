@@ -15,7 +15,7 @@ y las fotos que Dalys edita desde su panel privado (`/admin`).
 - **Mis trabajos**: fotos que Dalys sube desde el panel (se oculta mientras no haya ninguna)
 - **Técnicas**: tradicional, semipermanente, polygel, builder gel y base rubber
 - **Cómo agendar**: los 4 pasos
-- **Opiniones**: reseñas reales de clientas (la sección se oculta mientras no haya ninguna)
+- **Opiniones**: reseñas de clientas con estrellas y promedio, y un formulario para que dejen la suya (llega a Dalys para aprobarla antes de publicarse)
 - **Preguntas frecuentes**
 - **Contacto**: dirección, horario y botón final
 - **Botón flotante de WhatsApp** visible en todo momento
@@ -27,7 +27,9 @@ Dalys puede editar la página desde el celular, sin tocar código, entrando a
 
 - **Diseños y precios**: foto, nombre, precio, descripción y técnica de cada diseño; agregar, quitar y ordenar.
 - **Mis trabajos**: subir todas las fotos que quiera (varias a la vez) y ponerles título.
-- **Opiniones**: escribir las reseñas reales de sus clientas.
+- **Opiniones**: aprobar o descartar las reseñas que mandan las clientas desde la página (la pestaña
+  muestra cuántas hay por revisar), editar las publicadas, ponerles estrellas y agregar a mano las que
+  le dieron por WhatsApp. Tiene un enlace listo para copiar o enviar por WhatsApp (`/#resena`) para pedir reseñas.
 - **Mis datos**: dónde atiende, horario, Instagram y su foto para "Sobre mí".
 
 Al tocar **Guardar cambios** se publica de inmediato. Las fotos se reducen solas antes de subir.
@@ -63,7 +65,7 @@ En local el contenido y las fotos se guardan en `.local-store/` (no se sube a Gi
 | `index.html`, `styles.css`, `script.js` | La página pública |
 | `config.js` | Número de WhatsApp, nombre y valores iniciales (los usa la página hasta el primer guardado del panel) |
 | `admin/` | El panel de Dalys |
-| `api/` | Funciones de Vercel: leer/guardar contenido, subir fotos, verificar contraseña |
+| `api/` | Funciones de Vercel: leer/guardar contenido, subir fotos, verificar contraseña, recibir reseñas (`api/resenas.js`) |
 | `assets/` | Logo, ícono y fotos de referencia de los diseños (`assets/disenos/`, créditos en `CREDITOS-FOTOS.md`) |
 | `marketing/` | QR, pantalla final y video promocional vertical (no se publican en la página) |
 

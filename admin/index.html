@@ -36,7 +36,7 @@
     <nav class="tabs" id="tabs">
       <button class="tab is-active" data-tab="disenos">Diseños y precios</button>
       <button class="tab" data-tab="galeria">Mis trabajos</button>
-      <button class="tab" data-tab="opiniones">Opiniones</button>
+      <button class="tab" data-tab="opiniones">Opiniones <span class="badge" id="pendingBadge" hidden></span></button>
       <button class="tab" data-tab="datos">Mis datos</button>
     </nav>
 
@@ -60,7 +60,21 @@
 
       <!-- Opiniones -->
       <section class="panel" data-panel="opiniones" hidden>
-        <p class="hint">Escribe aquí las opiniones que te han dado tus clientas (con su permiso). Si no hay ninguna, la sección no aparece en la página.</p>
+        <div class="card share">
+          <strong>Pide reseñas a tus clientas</strong>
+          <p class="hint">Mándales este enlace después de la cita. Lo que escriban te llega aquí para que lo apruebes antes de que salga en la página.</p>
+          <div class="share__row">
+            <input type="text" id="reviewLink" readonly />
+            <button class="btn btn--outline btn--small" id="copyLink" type="button">Copiar</button>
+            <a class="btn btn--small" id="shareWa" target="_blank" rel="noopener">WhatsApp</a>
+          </div>
+        </div>
+
+        <h2 class="subtitle">Por aprobar <span class="msg" id="pendingInfo"></span></h2>
+        <div id="pendingList" class="stack"></div>
+
+        <h2 class="subtitle">Publicadas en la página</h2>
+        <p class="hint">También puedes escribir aquí opiniones que te dieron en persona o por WhatsApp (con su permiso).</p>
         <div id="reviewsList" class="stack"></div>
         <button class="btn btn--outline" id="addReview" type="button">+ Agregar opinión</button>
       </section>

@@ -84,6 +84,7 @@
         <a href="#servicios">Diseños y precios</a>
         <a href="#galeria" data-nav-gallery hidden>Mis trabajos</a>
         <a href="#como-agendar">Cómo agendar</a>
+        <a href="#testimonios">Opiniones</a>
         <a href="#faq">Preguntas</a>
         <a href="#" class="btn btn--small" data-wa="Hola Dalys! Quiero agendar una cita 💅" data-wa-menu>Agendar</a>
       </nav>
@@ -248,14 +249,42 @@
   </section>
 
   <!-- ============ TESTIMONIOS ============ -->
-  <!-- Se muestra solo cuando hay reseñas reales cargadas en "opiniones" en config.js -->
-  <section class="section testimonials" id="testimonios" hidden>
+  <!-- Las reseñas que mandan las clientas aparecen aquí después de que Dalys las aprueba en /admin -->
+  <section class="section testimonials" id="testimonios">
     <div class="container">
       <div class="section__head reveal">
         <p class="eyebrow">Opiniones</p>
         <h2>Lo que dicen mis clientas</h2>
+        <p class="rating-summary" id="ratingSummary" hidden></p>
       </div>
       <div class="grid testimonials__grid" id="reviewsGrid"></div>
+
+      <div class="review-form reveal" id="resena">
+        <h3>¿Ya te hiciste las uñas conmigo?</h3>
+        <p>Cuéntame cómo te fue. Tu opinión aparecerá aquí después de que la revise.</p>
+        <form id="reviewForm" novalidate>
+          <fieldset class="stars-input" aria-describedby="reviewMsg">
+            <legend>Tu calificación</legend>
+            <input type="radio" name="estrellas" id="st5" value="5"><label for="st5" title="Excelente">★<span class="sr-only">5 estrellas</span></label>
+            <input type="radio" name="estrellas" id="st4" value="4"><label for="st4" title="Muy bien">★<span class="sr-only">4 estrellas</span></label>
+            <input type="radio" name="estrellas" id="st3" value="3"><label for="st3" title="Bien">★<span class="sr-only">3 estrellas</span></label>
+            <input type="radio" name="estrellas" id="st2" value="2"><label for="st2" title="Regular">★<span class="sr-only">2 estrellas</span></label>
+            <input type="radio" name="estrellas" id="st1" value="1"><label for="st1" title="Mal">★<span class="sr-only">1 estrella</span></label>
+          </fieldset>
+          <label class="review-form__field">
+            <span>Tu nombre</span>
+            <input type="text" name="nombre" maxlength="60" autocomplete="given-name" placeholder="Ej: Laura M." required>
+          </label>
+          <label class="review-form__field">
+            <span>Tu comentario</span>
+            <textarea name="texto" maxlength="500" rows="4" placeholder="¿Qué diseño te hiciste? ¿Cómo te sentiste?" required></textarea>
+          </label>
+          <!-- Campo trampa para robots: las personas no lo ven -->
+          <label class="hp" aria-hidden="true">Sitio web <input type="text" name="web" tabindex="-1" autocomplete="off"></label>
+          <button class="btn" type="submit">Enviar mi opinión</button>
+          <p class="review-form__msg" id="reviewMsg" role="status"></p>
+        </form>
+      </div>
     </div>
   </section>
 

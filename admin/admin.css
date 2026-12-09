@@ -76,6 +76,26 @@ input, textarea, button { font: inherit; }
 .msg--ok { color: #3c8a4f; }
 .msg--warn { color: var(--gold-dark); }
 
+/* Opiniones */
+.badge { display: inline-grid; place-items: center; min-width: 1.4em; height: 1.4em; padding: 0 .35em; border-radius: 999px; background: var(--danger); color: #fff; font-size: .72rem; font-weight: 600; margin-left: .2em; }
+.tab.is-active .badge { background: #fff; color: var(--gold-dark); }
+.subtitle { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 1.4rem; margin: 1.6rem 0 .6rem; display: flex; align-items: baseline; gap: .6rem; }
+.share { margin-bottom: .4rem; }
+.share .hint { margin: 0; }
+.share__row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.share__row a { text-decoration: none; }
+.share__row input { flex: 1 1 220px; min-width: 0; padding: .55em .8em; border: 1px solid var(--line); border-radius: 10px; background: var(--cream); font-size: .85rem; color: var(--muted); }
+.pending { border-color: var(--gold); border-style: dashed; }
+.pending__text { margin: 0; font-size: .95rem; white-space: pre-line; }
+.pending__meta { color: var(--muted); font-size: .8rem; }
+.pending > .card__head:last-child { flex-wrap: wrap; }
+.pending__btns { display: flex; gap: .5rem; justify-content: flex-end; margin-left: auto; }
+.stars { color: var(--gold); letter-spacing: .08em; }
+.stars-pick { display: flex; gap: .15rem; }
+.stars-pick button { background: none; border: 0; padding: 0 .1rem; font-size: 1.6rem; line-height: 1; color: var(--line); cursor: pointer; }
+.stars-pick button.is-on { color: var(--gold); }
+.empty { color: var(--muted); font-size: .88rem; padding: .8rem 1rem; border: 1px dashed var(--line); border-radius: var(--radius); margin: 0; }
+
 @media (max-width: 520px) {
   .row { grid-template-columns: 1fr; }
   .savebar { justify-content: space-between; }

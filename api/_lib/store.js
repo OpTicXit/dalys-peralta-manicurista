@@ -32,36 +32,44 @@ async function blob() {
   return import("@vercel/blob");
 }
 
-export async function readContent() {
+export const readContent = () => readJson(CONTENT_PATH);
+export const writeContent = (content) => writeJson(CONTENT_PATH, content);
+
+/** Reseñas que mandaron las clientas y esperan la aprobación de Dalys. */
+const PENDING_PATH = "resenas-pendientes.json";
+export const readPendingReviews = async () => (await readJson(PENDING_PATH)) || [];
+export const writePendingReviews = (list) => writeJson(PENDING_PATH, list);
+
+async function readJson(name) {
   if (storageMode() === "missing") return null;
   if (useBlob()) {
     const { head } = await blob();
     let info;
     try {
-      info = await head(CONTENT_PATH);
+      info = await head(name);
     } catch (err) {
       if (err && err.name === "BlobNotFoundError") return null;
       throw err;
     }
     // El parámetro v evita recibir una copia vieja de la caché.
     const res = await fetch(`${info.url}?v=${new Date(info.uploadedAt).getTime()}`, { cache: "no-store" });
-    if (!res.ok) throw new Error(`No se pudo leer el contenido (${res.status})`);
+    if (!res.ok) throw new Error(`No se pudo leer ${name} (${res.status})`);
     return res.json();
   }
   try {
-    return JSON.parse(await fs.readFile(path.join(LOCAL_DIR, CONTENT_PATH), "utf8"));
+    return JSON.parse(await fs.readFile(path.join(LOCAL_DIR, name), "utf8"));
   } catch (err) {
     if (err.code === "ENOENT") return null;
     throw err;
   }
 }
 
-export async function writeContent(content) {
+async function writeJson(name, data) {
   requireStorage();
-  const body = JSON.stringify(content);
+  const body = JSON.stringify(data);
   if (useBlob()) {
     const { put } = await blob();
-    await put(CONTENT_PATH, body, {
+    await put(name, body, {
       access: "public",
       addRandomSuffix: false,
       allowOverwrite: true,
@@ -71,7 +79,7 @@ export async function writeContent(content) {
     return;
   }
   await fs.mkdir(LOCAL_DIR, { recursive: true });
-  await fs.writeFile(path.join(LOCAL_DIR, CONTENT_PATH), body);
+  await fs.writeFile(path.join(LOCAL_DIR, name), body);
 }
 
 export async function savePhoto(buffer, contentType, ext) {

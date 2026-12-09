@@ -76,9 +76,9 @@ window.SITE_CONFIG = {
   galeria: [],
 
   /**
-   * OPINIONES — solo reseñas reales de clientas (con su permiso).
-   * Mientras la lista esté vacía, la sección no aparece en la página.
-   * Ejemplo: { texto: "Me encantaron, duraron 3 semanas perfectas.", nombre: "Laura M." }
+   * OPINIONES — solo reseñas reales de clientas. Normalmente llegan desde el formulario de la
+   * página y Dalys las aprueba en /admin. Mientras no haya ninguna, solo se ve el formulario.
+   * Ejemplo: { texto: "Me encantaron, duraron 3 semanas perfectas.", nombre: "Laura M.", estrellas: 5 }
    */
   opiniones: [],
 };
