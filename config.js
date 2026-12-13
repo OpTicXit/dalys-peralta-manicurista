@@ -28,8 +28,7 @@ window.SITE_CONFIG = {
    * DISEÑOS — cada uno es una tarjeta: foto → nombre → precio → descripción + técnica → botón.
    * Precio vacío = "Consultar"; descripción o técnica vacías no se muestran.
    *   foto:        foto, ej. "assets/disenos/francesa.jpg" (vacío = recuadro de color).
-   *                Las fotos de assets/disenos/ son de banco (licencia libre) y salen con la
-   *                etiqueta "Foto de referencia"; ver CREDITOS-FOTOS.md
+   *                Las de assets/disenos/ son trabajos de Dalys.
    *   precio:      ej. "$ 45.000" o "Desde $ 30.000"
    *   descripcion: qué es el diseño
    *   tecnica:     ej. "Semipermanente", "Tradicional", "Polygel", "Builder gel", "Base rubber"
