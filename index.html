@@ -260,7 +260,7 @@
         <h2>Lo que dicen mis clientas</h2>
       </div>
 
-      <div class="reviews">
+      <div class="reviews" id="reviewsWrap">
         <aside class="reviews__side reveal">
           <div class="rating-card" id="ratingCard">
             <div class="rating-card__score">
@@ -271,45 +271,9 @@
               </div>
             </div>
             <ul class="rating-bars" id="ratingBars" aria-label="Cantidad de opiniones por estrellas"></ul>
-            <button class="btn rating-card__cta" type="button" id="writeReview">✍️ Escribir mi opinión</button>
+            <button class="btn rating-card__cta" type="button" data-open-review>✍️ Escribir mi opinión</button>
           </div>
 
-          <div class="review-form" id="resena" hidden>
-            <div class="review-form__top">
-              <h3>Tu opinión</h3>
-              <button class="review-form__close" type="button" id="closeReview" aria-label="Cerrar">×</button>
-            </div>
-            <form id="reviewForm" novalidate>
-              <fieldset class="stars-input">
-                <legend>¿Cuántas estrellas me das?</legend>
-                <div class="stars-input__row">
-                  <input type="radio" name="estrellas" id="st5" value="5"><label for="st5" title="Excelente">★<span class="sr-only">5 estrellas</span></label>
-                  <input type="radio" name="estrellas" id="st4" value="4"><label for="st4" title="Muy bien">★<span class="sr-only">4 estrellas</span></label>
-                  <input type="radio" name="estrellas" id="st3" value="3"><label for="st3" title="Bien">★<span class="sr-only">3 estrellas</span></label>
-                  <input type="radio" name="estrellas" id="st2" value="2"><label for="st2" title="Regular">★<span class="sr-only">2 estrellas</span></label>
-                  <input type="radio" name="estrellas" id="st1" value="1"><label for="st1" title="Mal">★<span class="sr-only">1 estrella</span></label>
-                </div>
-                <p class="stars-input__word" id="starsWord" aria-live="polite">Toca una estrella</p>
-              </fieldset>
-              <label class="review-form__field">
-                <span>Tu nombre</span>
-                <input type="text" name="nombre" maxlength="40" autocomplete="given-name" placeholder="Ej: Laura M." required>
-              </label>
-              <label class="review-form__field">
-                <span>¿Qué te hiciste? <em>(opcional)</em></span>
-                <select name="servicio" id="reviewService"><option value="">Elige un diseño o servicio</option></select>
-              </label>
-              <label class="review-form__field">
-                <span>Tu comentario</span>
-                <textarea name="texto" maxlength="600" rows="4" placeholder="¿Cómo te atendí? ¿Cuánto te duraron? ¿Me recomendarías?" required></textarea>
-                <small class="review-form__count"><span id="reviewChars">0</span>/600</small>
-              </label>
-              <!-- Campo trampa para robots: las personas no lo ven -->
-              <label class="hp" aria-hidden="true">Sitio web <input type="text" name="web" tabindex="-1" autocomplete="off"></label>
-              <button class="btn" type="submit">Publicar mi opinión</button>
-              <p class="review-form__msg" id="reviewMsg" role="status"></p>
-            </form>
-          </div>
         </aside>
 
         <div class="reviews__main">
@@ -324,8 +288,11 @@
           </div>
           <div class="reviews__list" id="reviewsGrid"></div>
           <div class="reviews__empty" id="reviewsEmpty">
-            <span aria-hidden="true">💬</span>
-            <p><strong>¡Sé la primera en opinar!</strong><br>Si ya te hiciste las uñas conmigo, cuéntale a otras clientas cómo te fue.</p>
+            <span class="reviews__empty-stars" aria-hidden="true">★★★★★</span>
+            <h3>¡Sé la primera en opinar!</h3>
+            <p>¿Ya te hiciste las uñas conmigo? Cuéntale a otras clientas cómo te fue: el diseño, la atención y cuánto te duraron.</p>
+            <button class="btn" type="button" data-open-review>✍️ Escribir mi opinión</button>
+            <small>Toma menos de un minuto · No necesitas cuenta</small>
           </div>
           <button class="btn btn--ghost reviews__more" type="button" id="reviewsMore" hidden>Ver más opiniones</button>
         </div>
@@ -415,6 +382,46 @@
       <path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.08c-.24.68-1.42 1.31-1.96 1.36-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.92-4.66-4.1-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.54-.34.72-.34h.52c.17 0 .39-.06.61.47.24.56.79 1.92.86 2.06.07.14.11.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.52 1.89 1.05.93 1.93 1.22 2.2 1.36.27.14.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.66-.17 1.34z"/>
     </symbol>
   </svg>
+
+  <!-- Formulario de opinión (ventana emergente). /#resena la abre directo -->
+  <div class="review-modal" id="resena" hidden>
+          <div class="review-form" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+            <div class="review-form__top">
+              <h3 id="reviewTitle">Tu opinión</h3>
+              <button class="review-form__close" type="button" id="closeReview" aria-label="Cerrar">×</button>
+            </div>
+            <form id="reviewForm" novalidate>
+              <fieldset class="stars-input">
+                <legend>¿Cuántas estrellas me das?</legend>
+                <div class="stars-input__row">
+                  <input type="radio" name="estrellas" id="st5" value="5"><label for="st5" title="Excelente">★<span class="sr-only">5 estrellas</span></label>
+                  <input type="radio" name="estrellas" id="st4" value="4"><label for="st4" title="Muy bien">★<span class="sr-only">4 estrellas</span></label>
+                  <input type="radio" name="estrellas" id="st3" value="3"><label for="st3" title="Bien">★<span class="sr-only">3 estrellas</span></label>
+                  <input type="radio" name="estrellas" id="st2" value="2"><label for="st2" title="Regular">★<span class="sr-only">2 estrellas</span></label>
+                  <input type="radio" name="estrellas" id="st1" value="1"><label for="st1" title="Mal">★<span class="sr-only">1 estrella</span></label>
+                </div>
+                <p class="stars-input__word" id="starsWord" aria-live="polite">Toca una estrella</p>
+              </fieldset>
+              <label class="review-form__field">
+                <span>Tu nombre</span>
+                <input type="text" name="nombre" maxlength="40" autocomplete="given-name" placeholder="Ej: Laura M." required>
+              </label>
+              <label class="review-form__field">
+                <span>¿Qué te hiciste? <em>(opcional)</em></span>
+                <select name="servicio" id="reviewService"><option value="">Elige un diseño o servicio</option></select>
+              </label>
+              <label class="review-form__field">
+                <span>Tu comentario</span>
+                <textarea name="texto" maxlength="600" rows="4" placeholder="¿Cómo te atendí? ¿Cuánto te duraron? ¿Me recomendarías?" required></textarea>
+                <small class="review-form__count"><span id="reviewChars">0</span>/600</small>
+              </label>
+              <!-- Campo trampa para robots: las personas no lo ven -->
+              <label class="hp" aria-hidden="true">Sitio web <input type="text" name="web" tabindex="-1" autocomplete="off"></label>
+              <button class="btn" type="submit">Publicar mi opinión</button>
+              <p class="review-form__msg" id="reviewMsg" role="status"></p>
+            </form>
+          </div>
+  </div>
 
   <script src="config.js"></script>
   <script src="script.js"></script>

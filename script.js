@@ -177,6 +177,8 @@
       )
       .join("");
     document.getElementById("reviewsEmpty").hidden = !!list.length;
+    // Sin opiniones: una sola invitación a lo ancho, sin el resumen vacío al lado
+    document.getElementById("reviewsWrap").classList.toggle("is-empty", !list.length);
     document.getElementById("reviewsBar").hidden = list.length < 2;
     document.getElementById("reviewsMore").hidden = list.length <= shown;
 
@@ -206,26 +208,34 @@
   const form = document.getElementById("reviewForm");
   const formBox = document.getElementById("resena");
   const formMsg = document.getElementById("reviewMsg");
-  const writeBtn = document.getElementById("writeReview");
   const openedAt = Date.now();
   const serviceSel = document.getElementById("reviewService");
   [...(cfg.disenos || []).map((d) => d.nombre), "Manicure", "Pedicure", "Otro"]
     .filter((v, i, a) => v && a.indexOf(v) === i)
     .forEach((n) => serviceSel.insertAdjacentHTML("beforeend", `<option>${esc(n)}</option>`));
-  const openForm = (focus = true) => {
+  let reviewOpener = null;
+  const openForm = () => {
+    if (!formBox.hidden) return;
+    reviewOpener = document.activeElement;
     formBox.hidden = false;
-    writeBtn.hidden = true;
-    if (focus) form.querySelector("input[name=estrellas]").focus({ preventScroll: true });
-    formBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    document.body.classList.add("no-scroll");
+    form.querySelector("input[name=estrellas]").focus({ preventScroll: true });
   };
-  writeBtn.addEventListener("click", () => openForm());
-  document.getElementById("closeReview").addEventListener("click", () => {
+  const closeForm = () => {
+    if (formBox.hidden) return;
     formBox.hidden = true;
-    writeBtn.hidden = false;
+    document.body.classList.remove("no-scroll");
+    if (location.hash === "#resena") history.replaceState(null, "", location.pathname + location.search);
+    if (reviewOpener && reviewOpener.focus) reviewOpener.focus();
+  };
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-open-review]")) return openForm();
+    if (!formBox.hidden && (e.target === formBox || e.target.closest("#closeReview"))) closeForm();
   });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeForm(); });
   // Enlace directo para pedir opiniones: .../#resena abre el formulario
-  if (location.hash === "#resena") openForm(false);
-  window.addEventListener("hashchange", () => location.hash === "#resena" && openForm(false));
+  if (location.hash === "#resena") openForm();
+  window.addEventListener("hashchange", () => location.hash === "#resena" && openForm());
 
   const WORDS = ["Toca una estrella", "Mal", "Regular", "Bien", "Muy bien", "¡Excelente!"];
   form.addEventListener("change", (e) => {
@@ -263,6 +273,11 @@
       document.getElementById("starsWord").textContent = WORDS[0];
       document.getElementById("reviewChars").textContent = "0";
       showMsg("¡Gracias! 💖 Tu opinión ya está publicada.", "ok");
+      setTimeout(() => {
+        closeForm();
+        showMsg("");
+        document.getElementById("testimonios").scrollIntoView({ behavior: "smooth" });
+      }, 1600);
     } catch (err) {
       showMsg(err.message === "Failed to fetch" ? "No hay conexión. Intenta de nuevo." : err.message, "error");
     } finally {
