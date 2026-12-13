@@ -81,8 +81,7 @@
       <a href="#inicio" class="nav__logo"><span data-brand>Dalys Peralta</span></a>
       <nav class="nav__links" id="navLinks">
         <a href="#sobre-mi">Sobre mí</a>
-        <a href="#servicios">Diseños y precios</a>
-        <a href="#galeria" data-nav-gallery hidden>Mis trabajos</a>
+        <a href="#servicios">Catálogo</a>
         <a href="#como-agendar">Cómo agendar</a>
         <a href="#testimonios">Opiniones</a>
         <a href="#faq">Preguntas</a>
@@ -113,7 +112,7 @@
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
             Agendar por WhatsApp
           </a>
-          <a href="#servicios" class="btn btn--ghost">Ver diseños y precios</a>
+          <a href="#servicios" class="btn btn--ghost">Ver catálogo y precios</a>
         </div>
         <ul class="hero__badges">
           <li><strong>Manos</strong> manicure y uñas en gel</li>
@@ -156,30 +155,34 @@
     </div>
   </section>
 
-  <!-- ============ DISEÑOS Y PRECIOS ============ -->
-  <!-- Las tarjetas se generan desde la lista "disenos" en config.js -->
+  <!-- ============ CATÁLOGO: DISEÑOS, PRECIOS Y MIS TRABAJOS ============ -->
+  <!-- Las tarjetas salen de "disenos" y las fotos de "galeria" (se editan en /admin) -->
   <section class="section services" id="servicios">
     <div class="container">
       <div class="section__head reveal">
-        <p class="eyebrow">Diseños y precios</p>
-        <h2>¿Qué te hacemos hoy?</h2>
-        <p>Elige el tipo de diseño y agenda directo por WhatsApp.</p>
+        <p class="eyebrow">Catálogo</p>
+        <h2>Diseños, precios y mis trabajos</h2>
+        <p>Elige tu diseño, mira cómo quedan y agenda directo por WhatsApp.</p>
         <p class="price-note">💎 El valor final depende del diseño, el largo y la pedrería.</p>
       </div>
       <div class="grid services__grid" id="designsGrid"></div>
-    </div>
-  </section>
 
-  <!-- ============ GALERÍA ============ -->
-  <!-- Se muestra solo cuando hay fotos (se suben desde /admin) -->
-  <section class="section gallery" id="galeria" hidden>
-    <div class="container">
-      <div class="section__head reveal">
-        <p class="eyebrow">Mis trabajos</p>
-        <h2>Uñas que he hecho</h2>
-        <p data-instagram-block>Mira más diseños en mi <a href="#" data-instagram class="link">Instagram</a>.</p>
+      <!-- Mis trabajos: fotos reales que Dalys sube desde el panel, con filtro por diseño -->
+      <div class="works" id="galeria">
+        <div class="works__head reveal">
+          <div>
+            <h3>Mis trabajos</h3>
+            <p>Fotos de uñas que he hecho. <span data-instagram-block>Mira más en mi <a href="#" data-instagram class="link">Instagram</a>.</span></p>
+          </div>
+          <div class="chips" id="worksFilter" role="tablist" aria-label="Filtrar trabajos por diseño"></div>
+        </div>
+        <div class="gallery__grid" id="galleryGrid"></div>
+        <div class="works__empty reveal" id="worksEmpty" hidden>
+          <span aria-hidden="true">📸</span>
+          <p id="worksEmptyText">Muy pronto subiré aquí las fotos de mis trabajos.</p>
+          <a href="#" class="btn btn--outline btn--small" data-wa="Hola Dalys! ¿Me puedes mostrar fotos de tus trabajos? 💅">Pídeme fotos por WhatsApp</a>
+        </div>
       </div>
-      <div class="gallery__grid" id="galleryGrid"></div>
     </div>
   </section>
 
@@ -248,42 +251,84 @@
     </div>
   </section>
 
-  <!-- ============ TESTIMONIOS ============ -->
-  <!-- Las reseñas que mandan las clientas aparecen aquí después de que Dalys las aprueba en /admin -->
+  <!-- ============ OPINIONES ============ -->
+  <!-- Las clientas publican su opinión directamente (api/resenas.js). Dalys puede borrar las que no sirvan desde /admin -->
   <section class="section testimonials" id="testimonios">
     <div class="container">
       <div class="section__head reveal">
         <p class="eyebrow">Opiniones</p>
         <h2>Lo que dicen mis clientas</h2>
-        <p class="rating-summary" id="ratingSummary" hidden></p>
       </div>
-      <div class="grid testimonials__grid" id="reviewsGrid"></div>
 
-      <div class="review-form reveal" id="resena">
-        <h3>¿Ya te hiciste las uñas conmigo?</h3>
-        <p>Cuéntame cómo te fue. Tu opinión aparecerá aquí después de que la revise.</p>
-        <form id="reviewForm" novalidate>
-          <fieldset class="stars-input" aria-describedby="reviewMsg">
-            <legend>Tu calificación</legend>
-            <input type="radio" name="estrellas" id="st5" value="5"><label for="st5" title="Excelente">★<span class="sr-only">5 estrellas</span></label>
-            <input type="radio" name="estrellas" id="st4" value="4"><label for="st4" title="Muy bien">★<span class="sr-only">4 estrellas</span></label>
-            <input type="radio" name="estrellas" id="st3" value="3"><label for="st3" title="Bien">★<span class="sr-only">3 estrellas</span></label>
-            <input type="radio" name="estrellas" id="st2" value="2"><label for="st2" title="Regular">★<span class="sr-only">2 estrellas</span></label>
-            <input type="radio" name="estrellas" id="st1" value="1"><label for="st1" title="Mal">★<span class="sr-only">1 estrella</span></label>
-          </fieldset>
-          <label class="review-form__field">
-            <span>Tu nombre</span>
-            <input type="text" name="nombre" maxlength="60" autocomplete="given-name" placeholder="Ej: Laura M." required>
-          </label>
-          <label class="review-form__field">
-            <span>Tu comentario</span>
-            <textarea name="texto" maxlength="500" rows="4" placeholder="¿Qué diseño te hiciste? ¿Cómo te sentiste?" required></textarea>
-          </label>
-          <!-- Campo trampa para robots: las personas no lo ven -->
-          <label class="hp" aria-hidden="true">Sitio web <input type="text" name="web" tabindex="-1" autocomplete="off"></label>
-          <button class="btn" type="submit">Enviar mi opinión</button>
-          <p class="review-form__msg" id="reviewMsg" role="status"></p>
-        </form>
+      <div class="reviews">
+        <aside class="reviews__side reveal">
+          <div class="rating-card" id="ratingCard">
+            <div class="rating-card__score">
+              <strong id="ratingAvg">–</strong>
+              <div>
+                <span class="stars stars--lg" id="ratingStars" role="img" aria-label="Sin calificaciones"></span>
+                <p id="ratingCount">Aún no hay opiniones</p>
+              </div>
+            </div>
+            <ul class="rating-bars" id="ratingBars" aria-label="Cantidad de opiniones por estrellas"></ul>
+            <button class="btn rating-card__cta" type="button" id="writeReview">✍️ Escribir mi opinión</button>
+          </div>
+
+          <div class="review-form" id="resena" hidden>
+            <div class="review-form__top">
+              <h3>Tu opinión</h3>
+              <button class="review-form__close" type="button" id="closeReview" aria-label="Cerrar">×</button>
+            </div>
+            <form id="reviewForm" novalidate>
+              <fieldset class="stars-input">
+                <legend>¿Cuántas estrellas me das?</legend>
+                <div class="stars-input__row">
+                  <input type="radio" name="estrellas" id="st5" value="5"><label for="st5" title="Excelente">★<span class="sr-only">5 estrellas</span></label>
+                  <input type="radio" name="estrellas" id="st4" value="4"><label for="st4" title="Muy bien">★<span class="sr-only">4 estrellas</span></label>
+                  <input type="radio" name="estrellas" id="st3" value="3"><label for="st3" title="Bien">★<span class="sr-only">3 estrellas</span></label>
+                  <input type="radio" name="estrellas" id="st2" value="2"><label for="st2" title="Regular">★<span class="sr-only">2 estrellas</span></label>
+                  <input type="radio" name="estrellas" id="st1" value="1"><label for="st1" title="Mal">★<span class="sr-only">1 estrella</span></label>
+                </div>
+                <p class="stars-input__word" id="starsWord" aria-live="polite">Toca una estrella</p>
+              </fieldset>
+              <label class="review-form__field">
+                <span>Tu nombre</span>
+                <input type="text" name="nombre" maxlength="40" autocomplete="given-name" placeholder="Ej: Laura M." required>
+              </label>
+              <label class="review-form__field">
+                <span>¿Qué te hiciste? <em>(opcional)</em></span>
+                <select name="servicio" id="reviewService"><option value="">Elige un diseño o servicio</option></select>
+              </label>
+              <label class="review-form__field">
+                <span>Tu comentario</span>
+                <textarea name="texto" maxlength="600" rows="4" placeholder="¿Cómo te atendí? ¿Cuánto te duraron? ¿Me recomendarías?" required></textarea>
+                <small class="review-form__count"><span id="reviewChars">0</span>/600</small>
+              </label>
+              <!-- Campo trampa para robots: las personas no lo ven -->
+              <label class="hp" aria-hidden="true">Sitio web <input type="text" name="web" tabindex="-1" autocomplete="off"></label>
+              <button class="btn" type="submit">Publicar mi opinión</button>
+              <p class="review-form__msg" id="reviewMsg" role="status"></p>
+            </form>
+          </div>
+        </aside>
+
+        <div class="reviews__main">
+          <div class="reviews__bar" id="reviewsBar" hidden>
+            <label>Ordenar:
+              <select id="reviewsSort">
+                <option value="new">Más recientes</option>
+                <option value="best">Mejor calificadas</option>
+                <option value="low">Menor calificación</option>
+              </select>
+            </label>
+          </div>
+          <div class="reviews__list" id="reviewsGrid"></div>
+          <div class="reviews__empty" id="reviewsEmpty">
+            <span aria-hidden="true">💬</span>
+            <p><strong>¡Sé la primera en opinar!</strong><br>Si ya te hiciste las uñas conmigo, cuéntale a otras clientas cómo te fue.</p>
+          </div>
+          <button class="btn btn--ghost reviews__more" type="button" id="reviewsMore" hidden>Ver más opiniones</button>
+        </div>
       </div>
     </div>
   </section>

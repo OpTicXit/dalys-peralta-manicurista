@@ -36,7 +36,7 @@
     <nav class="tabs" id="tabs">
       <button class="tab is-active" data-tab="disenos">Diseños y precios</button>
       <button class="tab" data-tab="galeria">Mis trabajos</button>
-      <button class="tab" data-tab="opiniones">Opiniones <span class="badge" id="pendingBadge" hidden></span></button>
+      <button class="tab" data-tab="opiniones">Opiniones <span class="badge" id="reviewsBadge" hidden></span></button>
       <button class="tab" data-tab="datos">Mis datos</button>
     </nav>
 
@@ -50,7 +50,7 @@
 
       <!-- Mis trabajos -->
       <section class="panel" data-panel="galeria" hidden>
-        <p class="hint">Sube aquí las fotos de tus trabajos. Puedes elegir varias a la vez. El título es opcional.</p>
+        <p class="hint">Sube aquí las fotos de tus trabajos (puedes elegir varias a la vez). Salen en la página dentro del catálogo, debajo de los diseños. Elige a qué diseño pertenece cada foto: así las clientas pueden filtrar y en la tarjeta del diseño aparece "Ver trabajos". El título es opcional.</p>
         <label class="dropzone">
           <input type="file" id="galleryInput" accept="image/*" multiple hidden />
           <span>📷 Toca para subir fotos</span>
@@ -61,8 +61,8 @@
       <!-- Opiniones -->
       <section class="panel" data-panel="opiniones" hidden>
         <div class="card share">
-          <strong>Pide reseñas a tus clientas</strong>
-          <p class="hint">Mándales este enlace después de la cita. Lo que escriban te llega aquí para que lo apruebes antes de que salga en la página.</p>
+          <strong>Pide opiniones a tus clientas</strong>
+          <p class="hint">Mándales este enlace después de la cita: abre directo el formulario. Lo que escriban se publica al instante en tu página.</p>
           <div class="share__row">
             <input type="text" id="reviewLink" readonly />
             <button class="btn btn--outline btn--small" id="copyLink" type="button">Copiar</button>
@@ -70,13 +70,22 @@
           </div>
         </div>
 
-        <h2 class="subtitle">Por aprobar <span class="msg" id="pendingInfo"></span></h2>
-        <div id="pendingList" class="stack"></div>
-
-        <h2 class="subtitle">Publicadas en la página</h2>
-        <p class="hint">También puedes escribir aquí opiniones que te dieron en persona o por WhatsApp (con su permiso).</p>
+        <h2 class="subtitle">Publicadas <span class="msg" id="reviewsInfo"></span></h2>
+        <p class="hint">Si alguna es falsa, ofensiva o spam, tócala en "Borrar" y desaparece de la página.</p>
         <div id="reviewsList" class="stack"></div>
-        <button class="btn btn--outline" id="addReview" type="button">+ Agregar opinión</button>
+
+        <details class="card add-review">
+          <summary><strong>+ Agregar una opinión que te dieron por WhatsApp o en persona</strong></summary>
+          <form id="addReviewForm" class="stack">
+            <div class="field"><span>Estrellas</span><div class="stars-pick" id="addStars"></div></div>
+            <div class="row">
+              <label class="field"><span>Nombre de la clienta</span><input name="nombre" maxlength="40" placeholder="Ej: Laura M." required /></label>
+              <label class="field"><span>Qué se hizo (opcional)</span><input name="servicio" maxlength="60" placeholder="Ej: Francesa clásica" /></label>
+            </div>
+            <label class="field"><span>Lo que dijo</span><textarea name="texto" maxlength="600" required></textarea></label>
+            <button class="btn" type="submit">Publicar opinión</button>
+          </form>
+        </details>
       </section>
 
       <!-- Datos -->

@@ -1,74 +1,106 @@
-import { readPendingReviews, writePendingReviews, storageMode } from "./_lib/store.js";
+import { readReviews, writeReviews, storageMode } from "./_lib/store.js";
 import { isAuthorized, unauthorized } from "./_lib/auth.js";
 import { str, stars } from "./_lib/sanitize.js";
 
-const MAX_PENDING = 50;
+const MAX_REVIEWS = 1000;
+const LINK = /(https?:\/\/|www\.|\.com\b|\.co\b|\.net\b|@\w+\.\w)/i;
 
-// POST /api/resenas → una clienta deja su reseña (queda pendiente hasta que Dalys la apruebe)
+// Freno simple contra envíos repetidos desde la misma conexión (por instancia del servidor).
+const lastByIp = new Map();
+const WAIT_MS = 60_000;
+
+const publicView = ({ id, nombre, estrellas, texto, servicio, fecha }) => ({ id, nombre, estrellas, texto, servicio, fecha });
+
+// GET /api/resenas → reseñas publicadas, de la más nueva a la más vieja
+export async function GET() {
+  try {
+    const list = await readReviews();
+    return Response.json(list.map(publicView).sort((a, b) => (a.fecha < b.fecha ? 1 : -1)), {
+      headers: { "Cache-Control": "no-store" },
+    });
+  } catch (err) {
+    console.error(err);
+    return Response.json({ error: "No se pudieron leer las opiniones" }, { status: 500 });
+  }
+}
+
+// POST /api/resenas → publica una reseña al instante. Abierto a cualquiera, con filtros contra spam.
 export async function POST(request) {
+  const admin = isAuthorized(request);
   let body;
   try {
     const text = await request.text();
-    if (text.length > 5_000) return Response.json({ error: "La reseña es demasiado larga" }, { status: 413 });
+    if (text.length > 5_000) return Response.json({ error: "La opinión es demasiado larga" }, { status: 413 });
     body = JSON.parse(text);
   } catch {
     return Response.json({ error: "Datos inválidos" }, { status: 400 });
   }
 
-  // Campo oculto que solo llenan los robots, y envíos hechos en menos de 3 segundos.
-  // Se responde "ok" para no darles pistas.
-  const elapsed = Date.now() - Number(body?.t || 0);
-  if (body?.web || !(elapsed > 3_000)) return Response.json({ ok: true });
+  if (!admin) {
+    // Campo oculto que solo llenan los robots, y envíos hechos en menos de 3 segundos:
+    // se responde "ok" sin publicar nada, para no darles pistas.
+    const elapsed = Date.now() - Number(body?.t || 0);
+    if (body?.web || !(elapsed > 3_000)) return Response.json({ ok: true, ignored: true });
+  }
 
   const review = {
     id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
-    nombre: str(body?.nombre, 60),
+    nombre: str(body?.nombre, 40).replace(/\s+/g, " "),
     estrellas: stars(body?.estrellas),
-    texto: str(body?.texto, 500),
+    texto: str(body?.texto, 600),
+    servicio: str(body?.servicio, 60),
     fecha: new Date().toISOString(),
   };
-  if (!review.nombre) return Response.json({ error: "Escribe tu nombre" }, { status: 400 });
   if (!review.estrellas) return Response.json({ error: "Elige de 1 a 5 estrellas" }, { status: 400 });
-  if (review.texto.length < 5) return Response.json({ error: "Cuéntanos un poco más en tu comentario" }, { status: 400 });
+  if (review.nombre.length < 2) return Response.json({ error: "Escribe tu nombre" }, { status: 400 });
+  if (review.texto.length < 10) return Response.json({ error: "Cuéntanos un poco más (mínimo 10 letras)" }, { status: 400 });
+  if (!admin && (LINK.test(review.texto) || LINK.test(review.nombre))) {
+    return Response.json({ error: "Por seguridad, las opiniones no pueden llevar enlaces ni correos" }, { status: 400 });
+  }
   if (storageMode() === "missing") {
-    return Response.json({ error: "Por ahora no se pueden recibir reseñas. Intenta más tarde." }, { status: 503 });
+    return Response.json({ error: "Por ahora no se pueden recibir opiniones. Intenta más tarde." }, { status: 503 });
   }
 
-  try {
-    const pending = await readPendingReviews();
-    if (pending.length >= MAX_PENDING) {
-      return Response.json({ error: "Ahora mismo no se pueden recibir más reseñas. Intenta más tarde." }, { status: 429 });
+  const ip = (request.headers.get("x-forwarded-for") || "").split(",")[0].trim();
+  if (!admin && ip) {
+    const last = lastByIp.get(ip) || 0;
+    if (Date.now() - last < WAIT_MS) {
+      return Response.json({ error: "Ya enviaste una opinión hace un momento. Espera un minuto." }, { status: 429 });
     }
-    pending.push(review);
-    await writePendingReviews(pending);
-    return Response.json({ ok: true });
-  } catch (err) {
-    console.error(err);
-    return Response.json({ error: "No se pudo enviar la reseña. Intenta de nuevo." }, { status: 500 });
   }
-}
 
-// GET /api/resenas → reseñas pendientes (solo Dalys)
-export async function GET(request) {
-  if (!isAuthorized(request)) return unauthorized();
   try {
-    return Response.json(await readPendingReviews(), { headers: { "Cache-Control": "no-store" } });
+    const list = await readReviews();
+    const same = (t) => t.toLowerCase().replace(/\W+/g, "");
+    if (list.some((r) => same(r.texto) === same(review.texto))) {
+      return Response.json({ error: "Esta opinión ya está publicada" }, { status: 409 });
+    }
+    if (list.length >= MAX_REVIEWS) {
+      return Response.json({ error: "Ahora mismo no se pueden recibir más opiniones" }, { status: 429 });
+    }
+    list.push(review);
+    await writeReviews(list);
+    if (!admin && ip) {
+      if (lastByIp.size > 5_000) lastByIp.clear();
+      lastByIp.set(ip, Date.now());
+    }
+    return Response.json({ ok: true, review: publicView(review) });
   } catch (err) {
     console.error(err);
-    return Response.json({ error: "No se pudieron leer las reseñas" }, { status: 500 });
+    return Response.json({ error: "No se pudo publicar la opinión. Intenta de nuevo." }, { status: 500 });
   }
 }
 
-// DELETE /api/resenas?id=… → la quita de pendientes (después de aprobarla o al descartarla)
+// DELETE /api/resenas?id=… → Dalys borra una reseña (spam, ofensiva, etc.)
 export async function DELETE(request) {
   if (!isAuthorized(request)) return unauthorized();
   const id = new URL(request.url).searchParams.get("id");
   try {
-    const pending = await readPendingReviews();
-    await writePendingReviews(pending.filter((r) => r.id !== id));
+    const list = await readReviews();
+    await writeReviews(list.filter((r) => r.id !== id));
     return Response.json({ ok: true });
   } catch (err) {
     console.error(err);
-    return Response.json({ error: "No se pudo quitar la reseña" }, { status: 500 });
+    return Response.json({ error: "No se pudo borrar la opinión" }, { status: 500 });
   }
 }

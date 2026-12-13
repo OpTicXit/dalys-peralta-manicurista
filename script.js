@@ -10,14 +10,24 @@
       /* sin panel disponible: se usan los valores de config.js */
     }
   }
-  const EDITABLE = ["address", "hours", "instagram", "fotoPerfil", "disenos", "galeria", "opiniones"];
+  const EDITABLE = ["address", "hours", "instagram", "fotoPerfil", "disenos", "galeria"];
   const cfg = { ...base };
   if (saved && typeof saved === "object") EDITABLE.forEach((k) => { if (k in saved) cfg[k] = saved[k]; });
   const PALETTE = [["#f3d3cf", "#e8a0a8"], ["#fbe3e8", "#f19cb0"], ["#e9e4df", "#a99d93"], ["#fde2d4", "#e9a07f"], ["#f1dbc6", "#c9a77a"]];
   const phone = String(cfg.whatsapp || "").replace(/\D/g, "");
+  function linkWhatsApp(root) {
+    root.querySelectorAll("[data-wa]").forEach((el) => {
+      const msg = el.getAttribute("data-wa") || "Hola!";
+      el.href = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+      el.target = "_blank";
+      el.rel = "noopener";
+    });
+  }
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   // ---- Tarjetas de diseños ----
+  const gal = (cfg.galeria || []).filter((g) => g && g.foto);
+  const worksOf = (name) => gal.filter((g) => g.diseno === name).length;
   const grid = document.getElementById("designsGrid");
   (cfg.disenos || []).forEach((d, i) => {
     const [c1, c2] = d.colores || PALETTE[i % PALETTE.length];
@@ -36,7 +46,10 @@
             : `<span class="card__label">Precio:</span> <a href="#" class="price-ask" data-wa="${esc(`Hola Dalys! ¿Cuánto cuesta el diseño ${d.nombre}? 💅`)}">Consultar</a>`}</p>
           ${d.descripcion ? `<p class="card__desc">${esc(d.descripcion)}</p>` : ""}
           ${d.tecnica ? `<p class="card__tech"><strong>Técnica:</strong> ${esc(d.tecnica)}</p>` : ""}
-          <a href="#" class="btn btn--outline" data-wa="${esc(msg)}">Agendar</a>
+          <div class="card__actions">
+            <a href="#" class="btn btn--outline" data-wa="${esc(msg)}">Agendar</a>
+            ${worksOf(d.nombre) ? `<a href="#galeria" class="card__works" data-filter="${esc(d.nombre)}">Ver ${worksOf(d.nombre)} ${worksOf(d.nombre) === 1 ? "trabajo" : "trabajos"} →</a>` : ""}
+          </div>
         </div>
       </article>`);
   });
@@ -50,20 +63,45 @@
     document.querySelector(".about__inner").classList.add("about__inner--solo");
   }
 
-  // ---- Galería (solo si hay fotos reales) ----
-  const gal = cfg.galeria || [];
-  if (gal.length) {
-    document.getElementById("galeria").hidden = false;
-    document.querySelectorAll("[data-nav-gallery]").forEach((a) => (a.hidden = false));
-    const gg = document.getElementById("galleryGrid");
-    gal.forEach((g) =>
-      gg.insertAdjacentHTML("beforeend", `
-        <figure class="gallery__item reveal">
-          <img src="${esc(g.foto)}" alt="${esc(g.titulo || "Trabajo de uñas")}" loading="lazy">
-          ${g.titulo ? `<figcaption>${esc(g.titulo)}</figcaption>` : ""}
-        </figure>`)
-    );
+  // ---- Mis trabajos (dentro del catálogo), con filtro por diseño ----
+  const gg = document.getElementById("galleryGrid");
+  const chips = document.getElementById("worksFilter");
+  const filters = ["Todos", ...(cfg.disenos || []).map((d) => d.nombre).filter((n) => worksOf(n))];
+  if (gal.length && filters.length > 2) {
+    chips.innerHTML = filters
+      .map((f, i) => `<button type="button" class="chip${i ? "" : " is-active"}" role="tab" aria-selected="${!i}" data-filter="${esc(f)}">${esc(f)}</button>`)
+      .join("");
   }
+  const renderWorks = (filter = "Todos") => {
+    const items = filter === "Todos" ? gal : gal.filter((g) => g.diseno === filter);
+    gg.innerHTML = items
+      .map(
+        (g) => `
+        <figure class="gallery__item">
+          <img src="${esc(g.foto)}" alt="${esc(g.titulo || g.diseno || "Trabajo de uñas")}" loading="lazy">
+          ${g.titulo || g.diseno ? `<figcaption>${esc(g.titulo || g.diseno)}</figcaption>` : ""}
+          <a href="#" class="gallery__want" data-wa="${esc(`Hola Dalys! Quiero un diseño como este${g.titulo ? `: ${g.titulo}` : g.diseno ? ` (${g.diseno})` : ""} 💅`)}">Lo quiero</a>
+        </figure>`
+      )
+      .join("");
+    gg.hidden = !items.length;
+    document.getElementById("worksEmpty").hidden = !!items.length;
+    chips.querySelectorAll(".chip").forEach((c) => {
+      const on = c.dataset.filter === filter;
+      c.classList.toggle("is-active", on);
+      c.setAttribute("aria-selected", on);
+    });
+    linkWhatsApp(gg);
+  };
+  document.addEventListener("click", (e) => {
+    const f = e.target.closest("[data-filter]");
+    if (!f) return;
+    renderWorks(f.dataset.filter);
+    if (f.classList.contains("card__works")) {
+      e.preventDefault();
+      document.getElementById("galeria").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
 
   // ---- Ver foto en grande ----
   const lb = document.createElement("div");
@@ -88,32 +126,115 @@
   if (!cfg.address) document.querySelectorAll("[data-address-row]").forEach((el) => el.remove());
   if (!cfg.hours) document.querySelectorAll("[data-hours-row]").forEach((el) => el.remove());
 
-  // ---- Opiniones (reseñas aprobadas por Dalys) ----
-  const starsHtml = (n) =>
-    `<span class="stars" role="img" aria-label="${n} de 5 estrellas">${"★".repeat(n)}<span class="stars__off">${"★".repeat(5 - n)}</span></span>`;
-  const reviews = cfg.opiniones || [];
-  const rg = document.getElementById("reviewsGrid");
-  reviews.forEach((r) =>
-    rg.insertAdjacentHTML("beforeend", `
-      <blockquote class="quote reveal">
-        ${r.estrellas ? starsHtml(r.estrellas) : ""}
-        <p>“${esc(r.texto)}”</p>
-        <footer>— ${esc(r.nombre || "")}</footer>
-      </blockquote>`)
-  );
-  rg.hidden = !reviews.length;
-  const rated = reviews.filter((r) => r.estrellas);
-  if (rated.length) {
-    const avg = rated.reduce((s, r) => s + r.estrellas, 0) / rated.length;
-    const summary = document.getElementById("ratingSummary");
-    summary.innerHTML = `${starsHtml(Math.round(avg))} <strong>${avg.toFixed(1).replace(".", ",")}</strong> de 5 · ${rated.length} ${rated.length === 1 ? "opinión" : "opiniones"}`;
-    summary.hidden = false;
+  // ---- Opiniones: las publican las clientas, sin aprobación ----
+  const starsHtml = (n, cls = "stars") =>
+    `<span class="${cls}" role="img" aria-label="${n} de 5 estrellas">${"★".repeat(n)}<span class="stars__off">${"★".repeat(5 - n)}</span></span>`;
+  const fmtDate = (iso) => {
+    const d = new Date(iso);
+    if (isNaN(d)) return "";
+    const days = Math.floor((Date.now() - d) / 86_400_000);
+    if (days < 1) return "Hoy";
+    if (days === 1) return "Ayer";
+    if (days < 7) return `Hace ${days} días`;
+    return d.toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" });
+  };
+  const PAGE = 6;
+  let reviews = [];
+  let shown = PAGE;
+  try {
+    if (!location.protocol.startsWith("http")) throw 0;
+    const res = await fetch("/api/resenas", { cache: "no-store" });
+    if (!res.ok) throw 0;
+    reviews = await res.json();
+  } catch (e) {
+    // Sin servidor (abriendo el archivo directo): se usan las de config.js
+    reviews = (base.opiniones || []).map((o, i) => ({ id: "c" + i, fecha: "", servicio: "", estrellas: 5, ...o }));
   }
 
-  // ---- Formulario para dejar una reseña ----
+  const rg = document.getElementById("reviewsGrid");
+  const sortSel = document.getElementById("reviewsSort");
+  const renderReviews = () => {
+    const list = [...reviews].filter((r) => r.texto);
+    const order = sortSel.value;
+    list.sort((a, b) =>
+      order === "best" ? b.estrellas - a.estrellas || (a.fecha < b.fecha ? 1 : -1)
+      : order === "low" ? a.estrellas - b.estrellas || (a.fecha < b.fecha ? 1 : -1)
+      : a.fecha < b.fecha ? 1 : -1);
+    rg.innerHTML = list
+      .slice(0, shown)
+      .map(
+        (r) => `
+        <article class="review">
+          <header class="review__head">
+            <span class="review__avatar" aria-hidden="true">${esc((r.nombre || "?").trim().charAt(0).toUpperCase())}</span>
+            <div>
+              <strong>${esc(r.nombre || "Clienta")}</strong>
+              <small>${esc(fmtDate(r.fecha))}</small>
+            </div>
+            ${starsHtml(r.estrellas || 0)}
+          </header>
+          ${r.servicio ? `<p class="review__service">💅 ${esc(r.servicio)}</p>` : ""}
+          <p class="review__text">${esc(r.texto)}</p>
+        </article>`
+      )
+      .join("");
+    document.getElementById("reviewsEmpty").hidden = !!list.length;
+    document.getElementById("reviewsBar").hidden = list.length < 2;
+    document.getElementById("reviewsMore").hidden = list.length <= shown;
+
+    // Resumen: promedio y barras por estrellas
+    const rated = list.filter((r) => r.estrellas);
+    const avg = rated.length ? rated.reduce((s, r) => s + r.estrellas, 0) / rated.length : 0;
+    document.getElementById("ratingAvg").textContent = rated.length ? avg.toFixed(1).replace(".", ",") : "–";
+    const rs = document.getElementById("ratingStars");
+    rs.innerHTML = starsHtml(Math.round(avg), "stars stars--lg");
+    rs.setAttribute("aria-label", rated.length ? `${avg.toFixed(1)} de 5 estrellas` : "Sin calificaciones");
+    document.getElementById("ratingCount").textContent = rated.length
+      ? `${rated.length} ${rated.length === 1 ? "opinión" : "opiniones"}`
+      : "Aún no hay opiniones";
+    document.getElementById("ratingBars").innerHTML = [5, 4, 3, 2, 1]
+      .map((n) => {
+        const c = rated.filter((r) => r.estrellas === n).length;
+        const pct = rated.length ? Math.round((c / rated.length) * 100) : 0;
+        return `<li><span>${n} ★</span><span class="rating-bars__track"><span style="width:${pct}%"></span></span><span>${c}</span></li>`;
+      })
+      .join("");
+  };
+  sortSel.addEventListener("change", () => { shown = PAGE; renderReviews(); });
+  document.getElementById("reviewsMore").addEventListener("click", () => { shown += PAGE; renderReviews(); });
+  renderReviews();
+
+  // ---- Formulario para publicar una opinión ----
   const form = document.getElementById("reviewForm");
+  const formBox = document.getElementById("resena");
   const formMsg = document.getElementById("reviewMsg");
+  const writeBtn = document.getElementById("writeReview");
   const openedAt = Date.now();
+  const serviceSel = document.getElementById("reviewService");
+  [...(cfg.disenos || []).map((d) => d.nombre), "Manicure", "Pedicure", "Otro"]
+    .filter((v, i, a) => v && a.indexOf(v) === i)
+    .forEach((n) => serviceSel.insertAdjacentHTML("beforeend", `<option>${esc(n)}</option>`));
+  const openForm = (focus = true) => {
+    formBox.hidden = false;
+    writeBtn.hidden = true;
+    if (focus) form.querySelector("input[name=estrellas]").focus({ preventScroll: true });
+    formBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+  writeBtn.addEventListener("click", () => openForm());
+  document.getElementById("closeReview").addEventListener("click", () => {
+    formBox.hidden = true;
+    writeBtn.hidden = false;
+  });
+  // Enlace directo para pedir opiniones: .../#resena abre el formulario
+  if (location.hash === "#resena") openForm(false);
+  window.addEventListener("hashchange", () => location.hash === "#resena" && openForm(false));
+
+  const WORDS = ["Toca una estrella", "Mal", "Regular", "Bien", "Muy bien", "¡Excelente!"];
+  form.addEventListener("change", (e) => {
+    if (e.target.name === "estrellas") document.getElementById("starsWord").textContent = WORDS[e.target.value];
+  });
+  form.texto.addEventListener("input", () => (document.getElementById("reviewChars").textContent = form.texto.value.length));
+
   const showMsg = (text, kind = "") => {
     formMsg.textContent = text;
     formMsg.className = "review-form__msg" + (kind ? " is-" + kind : "");
@@ -121,12 +242,12 @@
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(form));
-    if (!data.estrellas) return showMsg("Elige cuántas estrellas le das.", "error");
-    if (!String(data.nombre || "").trim()) return showMsg("Escribe tu nombre.", "error");
-    if (String(data.texto || "").trim().length < 5) return showMsg("Cuéntame un poco más en tu comentario.", "error");
+    if (!data.estrellas) return showMsg("Elige cuántas estrellas me das.", "error");
+    if (String(data.nombre || "").trim().length < 2) return showMsg("Escribe tu nombre.", "error");
+    if (String(data.texto || "").trim().length < 10) return showMsg("Cuéntame un poco más (mínimo 10 letras).", "error");
     const btn = form.querySelector("button[type=submit]");
     btn.disabled = true;
-    showMsg("Enviando…");
+    showMsg("Publicando…");
     try {
       const res = await fetch("/api/resenas", {
         method: "POST",
@@ -134,9 +255,16 @@
         body: JSON.stringify({ ...data, t: openedAt }),
       });
       const out = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(out.error || "No se pudo enviar");
+      if (!res.ok) throw new Error(out.error || "No se pudo publicar");
+      if (out.review) {
+        reviews.unshift(out.review);
+        sortSel.value = "new";
+        renderReviews();
+      }
       form.reset();
-      showMsg("¡Gracias! 💖 Tu opinión llegó y aparecerá aquí cuando la revise.", "ok");
+      document.getElementById("starsWord").textContent = WORDS[0];
+      document.getElementById("reviewChars").textContent = "0";
+      showMsg("¡Gracias! 💖 Tu opinión ya está publicada.", "ok");
     } catch (err) {
       showMsg(err.message === "Failed to fetch" ? "No hay conexión. Intenta de nuevo." : err.message, "error");
     } finally {
@@ -204,12 +332,8 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
 
   // ---- Enlaces de WhatsApp con mensaje pre-escrito ----
-  document.querySelectorAll("[data-wa]").forEach((el) => {
-    const msg = el.getAttribute("data-wa") || "Hola!";
-    el.href = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
-    el.target = "_blank";
-    el.rel = "noopener";
-  });
+  linkWhatsApp(document);
+  renderWorks();
 
   // ---- Textos configurables ----
   const fill = (selector, value) => {

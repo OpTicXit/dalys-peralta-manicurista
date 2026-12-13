@@ -70,14 +70,15 @@ window.SITE_CONFIG = {
   ],
 
   /**
-   * GALERÍA — fotos de trabajos reales. Mientras esté vacía, la sección no aparece.
-   * Ejemplo: { foto: "assets/trabajo-1.jpg", titulo: "Francesa con dorado" }
+   * GALERÍA ("Mis trabajos", dentro del catálogo) — fotos de trabajos reales.
+   * diseno: nombre del diseño al que pertenece (para el filtro y el "Ver trabajos" de la tarjeta).
+   * Ejemplo: { foto: "assets/trabajo-1.jpg", titulo: "Francesa con dorado", diseno: "Francesa clásica" }
    */
   galeria: [],
 
   /**
-   * OPINIONES — solo reseñas reales de clientas. Normalmente llegan desde el formulario de la
-   * página y Dalys las aprueba en /admin. Mientras no haya ninguna, solo se ve el formulario.
+   * OPINIONES — las clientas las publican solas desde la página (se guardan en el servidor).
+   * Esta lista solo se usa al abrir la página sin servidor (por ejemplo, el archivo directo).
    * Ejemplo: { texto: "Me encantaron, duraron 3 semanas perfectas.", nombre: "Laura M.", estrellas: 5 }
    */
   opiniones: [],

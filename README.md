@@ -11,11 +11,17 @@ y las fotos que Dalys edita desde su panel privado (`/admin`).
 
 - **Inicio**: titular, llamado a la acción y datos destacados
 - **Sobre mí**: presentación de la profesional
-- **Diseños y precios**: una tarjeta por tipo de diseño con foto → precio → descripción + técnica → botón "Agendar" (abre WhatsApp con un mensaje listo para ese diseño)
-- **Mis trabajos**: fotos que Dalys sube desde el panel (se oculta mientras no haya ninguna)
+- **Catálogo** (diseños, precios y mis trabajos en una sola sección):
+  - una tarjeta por diseño con foto → precio → descripción + técnica → "Agendar" (WhatsApp) y "Ver trabajos"
+  - debajo, **Mis trabajos**: las fotos que Dalys sube, con filtro por diseño y botón "Lo quiero" en cada foto
+    (mientras no haya fotos se ve un aviso con botón para pedirlas por WhatsApp)
 - **Técnicas**: tradicional, semipermanente, polygel, builder gel y base rubber
 - **Cómo agendar**: los 4 pasos
-- **Opiniones**: reseñas de clientas con estrellas y promedio, y un formulario para que dejen la suya (llega a Dalys para aprobarla antes de publicarse)
+- **Opiniones**: cualquier clienta publica su opinión al instante, sin cuenta ni aprobación: estrellas (1 a 5),
+  nombre, qué se hizo (opcional) y comentario. Se ve el promedio, las barras por estrellas, la fecha,
+  y se puede ordenar y ver más. El enlace `/#resena` abre directo el formulario.
+  Filtros contra spam: campo trampa para robots, envíos demasiado rápidos, enlaces/correos, textos repetidos
+  y una opinión por minuto desde la misma conexión.
 - **Preguntas frecuentes**
 - **Contacto**: dirección, horario y botón final
 - **Botón flotante de WhatsApp** visible en todo momento
@@ -26,10 +32,9 @@ Dalys puede editar la página desde el celular, sin tocar código, entrando a
 `https://<tu-dominio>/admin/` con su contraseña:
 
 - **Diseños y precios**: foto, nombre, precio, descripción y técnica de cada diseño; agregar, quitar y ordenar.
-- **Mis trabajos**: subir todas las fotos que quiera (varias a la vez) y ponerles título.
-- **Opiniones**: aprobar o descartar las reseñas que mandan las clientas desde la página (la pestaña
-  muestra cuántas hay por revisar), editar las publicadas, ponerles estrellas y agregar a mano las que
-  le dieron por WhatsApp. Tiene un enlace listo para copiar o enviar por WhatsApp (`/#resena`) para pedir reseñas.
+- **Mis trabajos**: subir todas las fotos que quiera (varias a la vez), ponerles título y elegir a qué diseño pertenecen.
+- **Opiniones**: ver las publicadas y **borrar** las falsas u ofensivas, agregar a mano las que le dieron
+  por WhatsApp, y copiar o enviar por WhatsApp el enlace para pedir opiniones (`/#resena`).
 - **Mis datos**: dónde atiende, horario, Instagram y su foto para "Sobre mí".
 
 Al tocar **Guardar cambios** se publica de inmediato. Las fotos se reducen solas antes de subir.

@@ -33,7 +33,9 @@ export function sanitizeContent(input) {
       descripcion: str(d?.descripcion, 400),
       tecnica: str(d?.tecnica, 200),
     })).filter((d) => d.nombre),
-    galeria: list(c.galeria, 300, (g) => ({ foto: photo(g?.foto), titulo: str(g?.titulo, 80) })).filter((g) => g.foto),
+    galeria: list(c.galeria, 300, (g) => ({ foto: photo(g?.foto), titulo: str(g?.titulo, 80), diseno: str(g?.diseno, 80) })).filter((g) => g.foto),
+    // Opiniones escritas antes en el panel: hoy las reseñas viven en resenas.json (api/resenas.js)
+    // y estas solo se usan para pasarlas allí la primera vez.
     opiniones: list(c.opiniones, 100, (o) => ({
       texto: str(o?.texto, 500),
       nombre: str(o?.nombre, 60),

@@ -7,7 +7,7 @@
   let dirty = false;
   let uploads = 0;
   let storageWarning = "";
-  let pending = [];
+  let reviews = [];
 
   // ---------- Utilidades ----------
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -116,13 +116,14 @@
       fotoPerfil: pick("fotoPerfil", ""),
       disenos: (pick("disenos", []) || []).map(({ nombre, foto, precio, descripcion, tecnica }) => ({ nombre, foto, precio, descripcion, tecnica })),
       galeria: pick("galeria", []) || [],
-      opiniones: (pick("opiniones", []) || []).map(({ texto, nombre, estrellas }) => ({ texto, nombre, estrellas: estrellas || 0 })),
+      // Opiniones viejas escritas en el panel: se guardan tal cual hasta que pasen a resenas.json
+      opiniones: pick("opiniones", []) || [],
     };
-    pending = [];
+    reviews = [];
     $("#login").hidden = true;
     $("#app").hidden = false;
     renderAll();
-    loadPending();
+    loadReviews();
     if (storageWarning) setStatus("⚠️ " + storageWarning, "error");
     else setStatus(saved ? "Todo guardado" : "Aún no has guardado cambios");
   }
@@ -133,6 +134,7 @@
     if (!tab) return;
     document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("is-active", t === tab));
     document.querySelectorAll(".panel").forEach((p) => (p.hidden = p.dataset.panel !== tab.dataset.tab));
+    if (tab.dataset.tab === "galeria") renderGallery();
   });
 
   // ---------- Render ----------
@@ -140,7 +142,6 @@
     renderDesigns();
     renderGallery();
     renderReviews();
-    renderPending();
     renderData();
   }
 
@@ -236,11 +237,15 @@
       .map(
         (g, i) => `
       <div class="gallery__item" data-i="${i}">
-        <img src="${esc(g.foto)}" alt="" loading="lazy" />
+        <img src="${esc(src(g.foto))}" alt="" loading="lazy" />
         <div class="gallery__bar">
           <input data-k="titulo" value="${esc(g.titulo)}" placeholder="Título (opcional)" />
           <button class="icon-btn" data-act="del" title="Eliminar">🗑</button>
         </div>
+        <select data-k="diseno" aria-label="Diseño">
+          <option value="">Diseño: sin elegir</option>
+          ${state.disenos.filter((d) => d.nombre).map((d) => `<option ${d.nombre === g.diseno ? "selected" : ""}>${esc(d.nombre)}</option>`).join("")}
+        </select>
       </div>`
       )
       .join("");
@@ -252,18 +257,20 @@
     files.forEach((file) =>
       withUpload(async () => {
         const url = await uploadPhoto(file);
-        state.galeria.unshift({ foto: url, titulo: "" });
+        state.galeria.unshift({ foto: url, titulo: "", diseno: "" });
         renderGallery();
       })
     );
   });
 
-  $("#galleryList").addEventListener("input", (e) => {
+  const onGalleryEdit = (e) => {
     const item = e.target.closest(".gallery__item");
-    if (!item) return;
-    state.galeria[item.dataset.i].titulo = e.target.value;
+    if (!item || !e.target.dataset.k) return;
+    state.galeria[item.dataset.i][e.target.dataset.k] = e.target.value;
     markDirty();
-  });
+  };
+  $("#galleryList").addEventListener("input", onGalleryEdit);
+  $("#galleryList").addEventListener("change", onGalleryEdit);
 
   $("#galleryList").addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-act=del]");
@@ -273,136 +280,100 @@
     markDirty();
   });
 
-  // Opiniones
+  // Opiniones: las publican las clientas solas; aquí Dalys las ve y borra las que no sirvan
   const starsText = (n) => `<span class="stars" aria-label="${n} de 5 estrellas">${"★".repeat(n)}${"☆".repeat(5 - n)}</span>`;
-  const starsPick = (n) =>
-    `<div class="stars-pick" role="group" aria-label="Estrellas">${[1, 2, 3, 4, 5]
-      .map((v) => `<button type="button" data-star="${v}" class="${v <= n ? "is-on" : ""}" aria-label="${v} estrellas">★</button>`)
-      .join("")}</div>`;
+  const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric" }) : "");
+
+  async function loadReviews() {
+    try {
+      reviews = await api("/api/resenas");
+      $("#reviewsInfo").textContent = "";
+    } catch (e) {
+      reviews = [];
+      $("#reviewsInfo").textContent = "No se pudieron cargar: " + e.message;
+    }
+    renderReviews();
+  }
 
   function renderReviews() {
-    $("#reviewsList").innerHTML = state.opiniones.length
-      ? state.opiniones
-          .map(
-            (o, i) => `
-      <div class="card" data-i="${i}">
-        <div class="card__head">
-          ${starsPick(o.estrellas || 0)}
-          <div class="card__tools">
-            <button class="icon-btn" data-act="up" title="Subir" ${i === 0 ? "disabled" : ""}>↑</button>
-            <button class="icon-btn" data-act="down" title="Bajar" ${i === state.opiniones.length - 1 ? "disabled" : ""}>↓</button>
-            <button class="btn--danger" data-act="del">Eliminar</button>
-          </div>
-        </div>
-        <label class="field"><span>Lo que dijo la clienta</span><textarea data-k="texto">${esc(o.texto)}</textarea></label>
-        <label class="field"><span>Nombre de la clienta</span><input data-k="nombre" value="${esc(o.nombre)}" placeholder="Ej: Laura M." /></label>
-      </div>`
-          )
-          .join("")
-      : '<p class="empty">Todavía no hay opiniones publicadas. Mientras tanto, en la página solo se ve el formulario para dejar una.</p>';
-  }
-
-  $("#reviewsList").addEventListener("input", (e) => {
-    const card = e.target.closest(".card");
-    if (!card || !e.target.dataset.k) return;
-    state.opiniones[card.dataset.i][e.target.dataset.k] = e.target.value;
-    markDirty();
-  });
-
-  $("#reviewsList").addEventListener("click", (e) => {
-    const card = e.target.closest(".card");
-    if (!card) return;
-    const i = Number(card.dataset.i);
-    const arr = state.opiniones;
-    const star = e.target.closest("[data-star]");
-    const btn = e.target.closest("button[data-act]");
-    if (star) {
-      const v = Number(star.dataset.star);
-      arr[i].estrellas = arr[i].estrellas === v ? 0 : v; // tocar la misma la quita
-    } else if (btn?.dataset.act === "del") {
-      if (!confirm("¿Eliminar esta opinión de la página?")) return;
-      arr.splice(i, 1);
-    } else if (btn?.dataset.act === "up") {
-      [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
-    } else if (btn?.dataset.act === "down") {
-      [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
-    } else return;
-    renderReviews();
-    markDirty();
-  });
-
-  $("#addReview").addEventListener("click", () => {
-    state.opiniones.push({ texto: "", nombre: "", estrellas: 5 });
-    renderReviews();
-    markDirty();
-    $("#reviewsList").lastElementChild.querySelector("textarea").focus();
-  });
-
-  // Reseñas que mandaron las clientas desde la página
-  async function loadPending() {
-    try {
-      pending = await api("/api/resenas");
-    } catch (e) {
-      pending = [];
-      $("#pendingInfo").textContent = "No se pudieron cargar: " + e.message;
+    const n = reviews.length;
+    $("#reviewsBadge").textContent = n;
+    $("#reviewsBadge").hidden = !n;
+    if (n) {
+      const avg = reviews.reduce((s, r) => s + (r.estrellas || 0), 0) / n;
+      $("#reviewsInfo").textContent = `${n} · promedio ${avg.toFixed(1).replace(".", ",")} ★`;
     }
-    renderPending();
-  }
-
-  function renderPending() {
-    const n = pending.length;
-    $("#pendingBadge").textContent = n;
-    $("#pendingBadge").hidden = !n;
-    $("#pendingList").innerHTML = n
-      ? pending
+    $("#reviewsList").innerHTML = n
+      ? reviews
           .map(
             (r) => `
-      <div class="card pending" data-id="${esc(r.id)}">
-        <div class="card__head">${starsText(r.estrellas)}<span class="pending__meta">${esc(new Date(r.fecha).toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric" }))}</span></div>
-        <p class="pending__text">“${esc(r.texto)}”</p>
+      <div class="card" data-id="${esc(r.id)}">
+        <div class="card__head">${starsText(r.estrellas || 0)}<span class="review__meta">${esc(fmtDate(r.fecha))}</span></div>
+        ${r.servicio ? `<span class="review__meta">💅 ${esc(r.servicio)}</span>` : ""}
+        <p class="review__text">“${esc(r.texto)}”</p>
         <div class="card__head">
           <strong>— ${esc(r.nombre)}</strong>
-          <div class="pending__btns">
-            <button class="btn btn--ghost btn--small" data-act="reject">Descartar</button>
-            <button class="btn btn--small" data-act="approve">Aprobar y publicar</button>
-          </div>
+          <button class="btn--danger" data-act="del">Borrar</button>
         </div>
       </div>`
           )
           .join("")
-      : '<p class="empty">No hay reseñas nuevas por revisar.</p>';
+      : '<p class="empty">Todavía no hay opiniones. Comparte el enlace de arriba con tus clientas.</p>';
   }
 
-  $("#pendingList").addEventListener("click", async (e) => {
-    const btn = e.target.closest("button[data-act]");
+  $("#reviewsList").addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-act=del]");
     if (!btn) return;
-    const id = btn.closest(".pending").dataset.id;
-    const review = pending.find((r) => r.id === id);
-    if (!review) return;
-    if (btn.dataset.act === "reject" && !confirm(`¿Descartar la reseña de ${review.nombre}? No se publicará.`)) return;
-    btn.closest(".pending").querySelectorAll("button").forEach((b) => (b.disabled = true));
-    const approve = btn.dataset.act === "approve";
+    const id = btn.closest(".card").dataset.id;
+    const r = reviews.find((x) => x.id === id);
+    if (!r || !confirm(`¿Borrar la opinión de ${r.nombre}? Desaparece de la página.`)) return;
+    btn.disabled = true;
     try {
-      if (approve) {
-        // Se publica al principio de la lista y se guarda de una vez (con cualquier otro cambio pendiente).
-        const item = { texto: review.texto, nombre: review.nombre, estrellas: review.estrellas };
-        state.opiniones.unshift(item);
-        setStatus("Publicando…");
-        try {
-          await saveAll();
-        } catch (err) {
-          state.opiniones.splice(state.opiniones.indexOf(item), 1);
-          renderReviews();
-          throw err;
-        }
-      }
       await api("/api/resenas?id=" + encodeURIComponent(id), { method: "DELETE" });
-      pending = pending.filter((r) => r.id !== id);
-      renderPending();
-      setStatus(approve ? "✓ Reseña publicada en la página" : "Reseña descartada", "ok");
+      reviews = reviews.filter((x) => x.id !== id);
+      renderReviews();
+      setStatus("Opinión borrada de la página", "ok");
+    } catch (err) {
+      btn.disabled = false;
+      setStatus(err.status === 401 ? "Tu sesión expiró: vuelve a entrar" : err.message, "error");
+    }
+  });
+
+  // Agregar a mano
+  let addStars = 5;
+  const drawAddStars = () =>
+    ($("#addStars").innerHTML = [1, 2, 3, 4, 5]
+      .map((v) => `<button type="button" data-star="${v}" class="${v <= addStars ? "is-on" : ""}" aria-label="${v} estrellas">★</button>`)
+      .join(""));
+  drawAddStars();
+  $("#addStars").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-star]");
+    if (!b) return;
+    addStars = Number(b.dataset.star);
+    drawAddStars();
+  });
+  $("#addReviewForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const btn = f.querySelector("button[type=submit]");
+    btn.disabled = true;
+    try {
+      const { review } = await api("/api/resenas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nombre: f.nombre.value, servicio: f.servicio.value, texto: f.texto.value, estrellas: addStars }),
+      });
+      reviews.unshift(review);
+      renderReviews();
+      f.reset();
+      addStars = 5;
+      drawAddStars();
+      f.closest("details").open = false;
+      setStatus("✓ Opinión publicada", "ok");
     } catch (err) {
       setStatus(err.status === 401 ? "Tu sesión expiró: vuelve a entrar" : err.message, "error");
-      renderPending();
+    } finally {
+      btn.disabled = false;
     }
   });
 
@@ -462,7 +433,6 @@
     });
     state.disenos = saved.disenos;
     state.galeria = saved.galeria;
-    state.opiniones = saved.opiniones;
     renderAll();
     dirty = false;
   }

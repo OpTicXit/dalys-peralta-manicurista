@@ -35,10 +35,23 @@ async function blob() {
 export const readContent = () => readJson(CONTENT_PATH);
 export const writeContent = (content) => writeJson(CONTENT_PATH, content);
 
-/** Reseñas que mandaron las clientas y esperan la aprobación de Dalys. */
-const PENDING_PATH = "resenas-pendientes.json";
-export const readPendingReviews = async () => (await readJson(PENDING_PATH)) || [];
-export const writePendingReviews = (list) => writeJson(PENDING_PATH, list);
+/** Reseñas publicadas por las clientas (se publican al instante; Dalys puede borrarlas). */
+const REVIEWS_PATH = "resenas.json";
+export async function readReviews() {
+  const list = await readJson(REVIEWS_PATH);
+  if (list) return list;
+  // Primera vez: se traen las opiniones que Dalys había escrito a mano en el panel.
+  const content = await readContent();
+  return (content?.opiniones || []).map((o, i) => ({
+    id: `previa-${i}`,
+    nombre: o.nombre || "Clienta",
+    estrellas: o.estrellas || 5,
+    texto: o.texto,
+    servicio: "",
+    fecha: content.updatedAt || new Date().toISOString(),
+  }));
+}
+export const writeReviews = (list) => writeJson(REVIEWS_PATH, list);
 
 async function readJson(name) {
   if (storageMode() === "missing") return null;
