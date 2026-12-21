@@ -72,7 +72,8 @@ En local el contenido y las fotos se guardan en `.local-store/` (no se sube a Gi
 | `admin/` | El panel de Dalys |
 | `api/` | Funciones de Vercel: leer/guardar contenido, subir fotos, verificar contraseña, recibir reseñas (`api/resenas.js`) |
 | `assets/` | Logo, ícono y fotos de los diseños (`assets/disenos/`, trabajos de Dalys) |
-| `marketing/` | QR, pantalla final y video promocional vertical (no se publican en la página) |
+| `marketing/` | QR, pantalla final, video promocional vertical y fotos originales (no se publican en la página) |
+| `PROCESO.md` | Historial del proyecto, respaldo y cómo recuperarlo todo |
 
 
 ## Cambios que se hacen en el código
