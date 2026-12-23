@@ -111,7 +111,6 @@
           ${d.descripcion ? `<p class="product__desc">${esc(d.descripcion)}</p>` : ""}
           <table class="nutri">
             <caption>Información de belleza</caption>
-            <thead><tr><th colspan="2">Porción: 1 set (10 uñas)</th></tr></thead>
             <tbody>
               ${row("Técnica", d.tecnica)}
               ${row("Duración", d.duracion)}
