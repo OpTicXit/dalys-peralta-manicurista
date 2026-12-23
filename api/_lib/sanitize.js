@@ -32,6 +32,10 @@ export function sanitizeContent(input) {
       precio: str(d?.precio, 60),
       descripcion: str(d?.descripcion, 400),
       tecnica: str(d?.tecnica, 200),
+      duracion: str(d?.duracion, 80),
+      incluye: str(d?.incluye, 160),
+      color: /^#[0-9a-f]{6}$/i.test(d?.color || "") ? d.color : "",
+      acabado: ["normal", "cromado", "degradado", "francesa"].includes(d?.acabado) ? d.acabado : "",
     })).filter((d) => d.nombre),
     galeria: list(c.galeria, 300, (g) => ({ foto: photo(g?.foto), titulo: str(g?.titulo, 80), diseno: str(g?.diseno, 80) })).filter((g) => g.foto),
     // Opiniones escritas antes en el panel: hoy las reseñas viven en resenas.json (api/resenas.js)

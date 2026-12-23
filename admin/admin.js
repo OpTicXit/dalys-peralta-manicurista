@@ -114,7 +114,7 @@
       hours: pick("hours", ""),
       instagram: pick("instagram", ""),
       fotoPerfil: pick("fotoPerfil", ""),
-      disenos: (pick("disenos", []) || []).map(({ nombre, foto, precio, descripcion, tecnica }) => ({ nombre, foto, precio, descripcion, tecnica })),
+      disenos: (pick("disenos", []) || []).map(({ nombre, foto, precio, descripcion, tecnica, duracion, incluye, color, acabado }) => ({ nombre, foto, precio, descripcion, tecnica, duracion: duracion || "", incluye: incluye || "", color: color || "", acabado: acabado || "" })),
       galeria: pick("galeria", []) || [],
       // Opiniones viejas escritas en el panel: se guardan tal cual hasta que pasen a resenas.json
       opiniones: pick("opiniones", []) || [],
@@ -181,10 +181,31 @@
         </div>
         <label class="field"><span>Descripción</span><textarea data-k="descripcion">${esc(d.descripcion)}</textarea></label>
         <label class="field"><span>Técnica</span><input data-k="tecnica" value="${esc(d.tecnica)}" placeholder="Ej: Semipermanente, polygel, builder gel o base rubber" /></label>
+        <div class="row">
+          <label class="field"><span>Duración (opcional)</span><input data-k="duracion" value="${esc(d.duracion)}" placeholder="Ej: 2 a 3 semanas" /></label>
+          <label class="field"><span>Incluye (opcional)</span><input data-k="incluye" value="${esc(d.incluye)}" placeholder="Ej: limado, cutícula y esmaltado" /></label>
+        </div>
+        <div class="row">
+          <label class="field"><span>Color del frasco 3D</span><input type="color" data-k="color" value="${esc(d.color || "#e8a0a8")}" /></label>
+          <label class="field"><span>Acabado del frasco</span>
+            <select data-k="acabado">
+              ${[["", "Automático (según el nombre)"], ["normal", "Brillante"], ["cromado", "Cromado / espejo"], ["degradado", "Degradado (baby boomer)"], ["francesa", "Francesa (tapa blanca)"]]
+                .map(([v, t]) => `<option value="${v}" ${v === (d.acabado || "") ? "selected" : ""}>${t}</option>`).join("")}
+            </select>
+          </label>
+        </div>
       </div>`
       )
       .join("");
   }
+
+  $("#designsList").addEventListener("change", (e) => {
+    const card = e.target.closest(".card");
+    const k = e.target.dataset.k;
+    if (!card || !k || e.target.tagName !== "SELECT") return;
+    state.disenos[card.dataset.i][k] = e.target.value;
+    markDirty();
+  });
 
   $("#designsList").addEventListener("input", (e) => {
     const card = e.target.closest(".card");
@@ -225,7 +246,7 @@
   });
 
   $("#addDesign").addEventListener("click", () => {
-    state.disenos.push({ nombre: "", foto: "", precio: "", descripcion: "", tecnica: "" });
+    state.disenos.push({ nombre: "", foto: "", precio: "", descripcion: "", tecnica: "", duracion: "", incluye: "", color: "", acabado: "" });
     renderDesigns();
     markDirty();
     $("#designsList").lastElementChild.querySelector("input[data-k=nombre]").focus();

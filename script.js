@@ -25,32 +25,253 @@
   }
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  // ---- Tarjetas de diseños ----
-  const gal = (cfg.galeria || []).filter((g) => g && g.foto);
-  const worksOf = (name) => gal.filter((g) => g.diseno === name).length;
+  // ---- Códigos de barras (EAN-13 de uso interno, prefijo 2) ----
+  const EAN_L = ["0001101", "0011001", "0010011", "0111101", "0100011", "0110001", "0101111", "0111011", "0110111", "0001011"];
+  const EAN_PAR = ["LLLLLL", "LLGLGG", "LLGGLG", "LLGGGL", "LGLLGG", "LGGLLG", "LGGGLL", "LGLGLG", "LGLGGL", "LGGLGL"];
+  const flip = (b) => [...b].map((x) => (x === "1" ? "0" : "1")).join("");
+  const barcode = {
+    sku(name) {
+      let h = 2166136261;
+      for (const ch of String(name)) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0;
+      const d = ("29" + String(h).padStart(10, "0").slice(-10)).split("").map(Number);
+      const sum = d.reduce((s, n, i) => s + n * (i % 2 ? 3 : 1), 0);
+      return d.join("") + ((10 - (sum % 10)) % 10);
+    },
+    bits(sku) {
+      const d = String(sku).split("").map(Number);
+      if (d.length !== 13 || d.some(isNaN)) return "";
+      let out = "101";
+      for (let i = 1; i <= 6; i++) out += EAN_PAR[d[0]][i - 1] === "L" ? EAN_L[d[i]] : [...flip(EAN_L[d[i]])].reverse().join("");
+      out += "01010";
+      for (let i = 7; i <= 12; i++) out += flip(EAN_L[d[i]]);
+      return out + "101";
+    },
+    svg(sku, cls = "barcode") {
+      const bits = this.bits(sku);
+      let rects = "";
+      for (let i = 0; i < bits.length; i++) if (bits[i] === "1") rects += `<rect x="${i}" width="1" height="40"/>`;
+      return `<figure class="${cls}"><svg viewBox="0 0 ${bits.length} 40" preserveAspectRatio="none" aria-hidden="true">${rects}</svg><figcaption>${sku}</figcaption></figure>`;
+    },
+  };
+  window.dpBarcode = barcode;
+  document.querySelectorAll("[data-barcode]").forEach((el) => (el.innerHTML = barcode.svg(barcode.sku(el.dataset.barcode))));
+  if (phone.startsWith("57") && phone.length === 12) {
+    const pretty = `+57 ${phone.slice(2, 5)} ${phone.slice(5, 8)} ${phone.slice(8)}`;
+    document.querySelectorAll("[data-phone]").forEach((el) => (el.textContent = pretty));
+  }
+
+  // ---- Precios: "$ 45.000" → 45000 (para sumar la canasta) ----
+  const priceNum = (p) => {
+    const m = String(p || "").replace(/\./g, "").match(/\d{3,}/);
+    return m ? Number(m[0]) : 0;
+  };
+  const money = (n) => "$ " + n.toLocaleString("es-CO");
+
+  // ---- Colores y acabado de cada frasco (si el panel no los define) ----
+  const finishOf = (d) => {
+    const n = (d.nombre || "").toLowerCase();
+    if (d.acabado) return d.acabado;
+    if (n.includes("crom") || n.includes("espejo") || n.includes("aurora")) return "cromado";
+    if (n.includes("baby") || n.includes("degrad") || n.includes("ombr")) return "degradado";
+    if (n.includes("franc")) return "francesa";
+    return "normal";
+  };
+  const colorOf = (d, i) => d.color || (d.colores && d.colores[1]) || PALETTE[i % PALETTE.length][1];
+
+  // ---- Fichas de producto (diseños) ----
+  // Mis trabajos: las fotos que Dalys sube; mientras no haya, las fotos de sus diseños (también son trabajos suyos)
+  const uploaded = (cfg.galeria || []).filter((g) => g && g.foto);
+  const gal = uploaded.length
+    ? uploaded
+    : (cfg.disenos || []).filter((d) => d.nombre && d.foto).map((d) => ({ foto: d.foto, titulo: "", diseno: d.nombre }));
+  const worksOf = (name) => (uploaded.length ? gal.filter((g) => g.diseno === name).length : 0);
   const grid = document.getElementById("designsGrid");
-  (cfg.disenos || []).forEach((d, i) => {
+  const products = (cfg.disenos || []).filter((d) => d.nombre).map((d, i) => ({
+    ...d,
+    sku: barcode.sku(d.nombre),
+    color: colorOf(d, i),
+    acabado: finishOf(d),
+  }));
+  const INGREDIENTES = "Esmalte profesional, herramientas esterilizadas y limas desechables.";
+  products.forEach((d, i) => {
     const [c1, c2] = d.colores || PALETTE[i % PALETTE.length];
     const foto = d.foto
       ? `<img src="${esc(d.foto)}" alt="${esc(d.nombre)}" loading="lazy">`
       : `<span class="card__photo-ph">Foto pendiente</span>`;
     const msg = `Hola Dalys! Quiero agendar el diseño ${d.nombre} 💅`;
+    const row = (k, v) => (v ? `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>` : "");
     grid.insertAdjacentHTML("beforeend", `
-      <article class="card card--design reveal">
-        <div class="card__photo" style="--g1:${esc(c1)};--g2:${esc(c2)}">${foto}</div>
-        <div class="card__body">
+      <article class="product reveal" id="producto-${i}" data-index="${i}">
+        <div class="card__photo product__photo" style="--g1:${esc(c1)};--g2:${esc(c2)}">${foto}
+          <span class="product__dot" style="--c:${esc(d.color)}" title="Color del frasco"></span>
+        </div>
+        <div class="product__ticket ticket">
+          <p class="product__aisle">ART. ${String(i + 1).padStart(3, "0")} · UÑAS</p>
           <h3>${esc(d.nombre)}</h3>
-          <p class="card__price">${d.precio ? esc(d.precio)
-            : `<span class="card__label">Precio:</span> <a href="#" class="price-ask" data-wa="${esc(`Hola Dalys! ¿Cuánto cuesta el diseño ${d.nombre}? 💅`)}">Consultar</a>`}</p>
-          ${d.descripcion ? `<p class="card__desc">${esc(d.descripcion)}</p>` : ""}
-          ${d.tecnica ? `<p class="card__tech"><strong>Técnica:</strong> ${esc(d.tecnica)}</p>` : ""}
-          <div class="card__actions">
-            <a href="#" class="btn btn--outline" data-wa="${esc(msg)}">Agendar</a>
+          ${d.descripcion ? `<p class="product__desc">${esc(d.descripcion)}</p>` : ""}
+          <table class="nutri">
+            <caption>Información de belleza</caption>
+            <thead><tr><th colspan="2">Porción: 1 set (10 uñas)</th></tr></thead>
+            <tbody>
+              ${row("Técnica", d.tecnica)}
+              ${row("Duración", d.duracion)}
+              ${row("Incluye", d.incluye)}
+              <tr><th scope="row">Ingredientes</th><td>${INGREDIENTES}</td></tr>
+            </tbody>
+          </table>
+          <div class="product__buy">
+            <p class="product__price">${d.precio ? esc(d.precio)
+              : `<a href="#" class="price-ask" data-wa="${esc(`Hola Dalys! ¿Cuánto cuesta el diseño ${d.nombre}? 💅`)}">Precio: consultar</a>`}</p>
+            ${barcode.svg(d.sku, "barcode barcode--sm")}
+          </div>
+          <div class="product__actions">
+            <button type="button" class="btn" data-add="${i}">🛒 Agregar a la canasta</button>
+            <a href="#" class="btn btn--ghost btn--small" data-wa="${esc(msg)}">Agendar solo este</a>
             ${worksOf(d.nombre) ? `<a href="#galeria" class="card__works" data-filter="${esc(d.nombre)}">Ver ${worksOf(d.nombre)} ${worksOf(d.nombre) === 1 ? "trabajo" : "trabajos"} →</a>` : ""}
           </div>
         </div>
       </article>`);
   });
+
+  // ---- Canasta ----
+  const CART_KEY = "dp-canasta";
+  let cart = [];
+  try {
+    cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]").filter((it) => products.some((p) => p.nombre === it.nombre));
+  } catch (e) {
+    cart = [];
+  }
+  const cartEl = document.getElementById("cartItems");
+  const ticketNo = String(Math.floor(Date.now() / 1000) % 1000000).padStart(6, "0");
+  const renderCart = () => {
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    const n = cart.reduce((s, it) => s + it.qty, 0);
+    document.querySelectorAll("[data-cart-count]").forEach((el) => {
+      el.textContent = n;
+      el.hidden = !n;
+    });
+    const lines = cart.map((it) => ({ ...it, p: products.find((p) => p.nombre === it.nombre) }));
+    const known = lines.filter((l) => priceNum(l.p.precio));
+    const pending = lines.filter((l) => !priceNum(l.p.precio));
+    const total = known.reduce((s, l) => s + priceNum(l.p.precio) * l.qty, 0);
+    document.getElementById("cartEmpty").hidden = !!n;
+    document.getElementById("cartFull").hidden = !n;
+    cartEl.innerHTML = lines
+      .map(
+        (l) => `
+        <li class="cart__line">
+          <div class="cart__row">
+            <span class="cart__qty">
+              <button type="button" data-qty="-1" data-name="${esc(l.nombre)}" aria-label="Quitar uno">−</button>
+              <b>${l.qty}</b>
+              <button type="button" data-qty="1" data-name="${esc(l.nombre)}" aria-label="Agregar uno">+</button>
+            </span>
+            <span class="cart__name">${esc(l.nombre)}</span>
+            <span class="cart__dots" aria-hidden="true"></span>
+            <span class="cart__value">${priceNum(l.p.precio) ? money(priceNum(l.p.precio) * l.qty) : "A CONSULTAR"}</span>
+          </div>
+          ${barcode.svg(l.p.sku, "barcode barcode--xs")}
+        </li>`
+      )
+      .join("");
+    document.getElementById("cartCount").textContent = `${n} ${n === 1 ? "ARTÍCULO" : "ARTÍCULOS"}`;
+    document.getElementById("cartTotal").textContent = known.length ? money(total) : "A CONSULTAR";
+    document.getElementById("cartNote").textContent = pending.length && known.length
+      ? `+ ${pending.length} ${pending.length === 1 ? "diseño" : "diseños"} con precio por confirmar`
+      : pending.length ? "Dalys te confirma el valor por WhatsApp" : "";
+    const msg = [
+      "Hola Dalys! 💅 Quiero agendar esto de mi canasta:",
+      ...lines.map((l) => `• ${l.qty} x ${l.nombre}${l.p.precio ? ` (${l.p.precio})` : ""}`),
+      known.length ? `Total estimado: ${money(total)}${pending.length ? " + diseños por confirmar" : ""}` : "",
+      "¿Qué días tienes disponibles?",
+    ].filter(Boolean).join("\n");
+    const pay = document.getElementById("cartPay");
+    pay.href = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+  };
+  document.getElementById("cartTicketNo").textContent = ticketNo;
+  document.getElementById("cartDate").textContent = new Date().toLocaleDateString("es-CO");
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.setAttribute("role", "status");
+  document.body.appendChild(toast);
+  let toastTimer;
+  const addToCart = (i) => {
+    const p = products[i];
+    if (!p) return;
+    const it = cart.find((x) => x.nombre === p.nombre);
+    if (it) it.qty = Math.min(it.qty + 1, 9);
+    else cart.push({ nombre: p.nombre, qty: 1 });
+    renderCart();
+    toast.innerHTML = `🛒 <b></b> agregado · <a href="#canasta">Ver canasta</a>`;
+    toast.querySelector("b").textContent = p.nombre;
+    toast.classList.add("is-on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("is-on"), 2600);
+    document.querySelectorAll(".cart-btn").forEach((b) => {
+      b.classList.remove("is-bump");
+      void b.offsetWidth;
+      b.classList.add("is-bump");
+    });
+  };
+  document.addEventListener("click", (e) => {
+    const add = e.target.closest("[data-add]");
+    if (add) return addToCart(Number(add.dataset.add));
+    const q = e.target.closest("[data-qty]");
+    if (q) {
+      const it = cart.find((x) => x.nombre === q.dataset.name);
+      if (!it) return;
+      it.qty += Number(q.dataset.qty);
+      if (it.qty <= 0) cart = cart.filter((x) => x !== it);
+      it.qty = Math.min(it.qty, 9);
+      renderCart();
+    }
+    if (e.target.closest("#cartClear") && confirm("¿Vaciar la canasta?")) {
+      cart = [];
+      renderCart();
+    }
+  });
+  renderCart();
+
+  // ---- Góndola 3D (se carga solo al acercarse al catálogo) ----
+  const gondola = document.getElementById("gondola");
+  const webgl = (() => {
+    try {
+      const c = document.createElement("canvas");
+      return !!(c.getContext("webgl2") || c.getContext("webgl"));
+    } catch (e) {
+      return false;
+    }
+  })();
+  if (gondola && webgl && products.length && location.protocol.startsWith("http")) {
+    const load = async () => {
+      try {
+        await Promise.all([document.fonts.load('700 40px "Space Mono"'), document.fonts.load('600 80px "Cormorant Garamond"')]).catch(() => {});
+        const mod = await import("./assets/js/gondola.js");
+        mod.mount(gondola.querySelector(".gondola__stage"), products, {
+          onPick: (i) => {
+            const card = document.getElementById(`producto-${i}`);
+            card.scrollIntoView({ behavior: "smooth", block: "center" });
+            card.classList.remove("is-flash");
+            void card.offsetWidth;
+            card.classList.add("is-flash");
+          },
+        });
+        gondola.classList.add("is-ready");
+      } catch (err) {
+        console.error(err);
+        gondola.hidden = true;
+      }
+    };
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        io.disconnect();
+        load();
+      }
+    }, { rootMargin: "600px 0px" });
+    io.observe(gondola);
+  } else if (gondola) {
+    gondola.hidden = true;
+  }
 
   // ---- Foto de "Sobre mí" ----
   if (cfg.fotoPerfil) {
@@ -64,7 +285,7 @@
   // ---- Mis trabajos (dentro del catálogo), con filtro por diseño ----
   const gg = document.getElementById("galleryGrid");
   const chips = document.getElementById("worksFilter");
-  const filters = ["Todos", ...(cfg.disenos || []).map((d) => d.nombre).filter((n) => worksOf(n))];
+  const filters = ["Todos", ...(cfg.disenos || []).map((d) => d.nombre).filter((n) => gal.some((g) => g.diseno === n))];
   if (gal.length && filters.length > 2) {
     chips.innerHTML = filters
       .map((f, i) => `<button type="button" class="chip${i ? "" : " is-active"}" role="tab" aria-selected="${!i}" data-filter="${esc(f)}">${esc(f)}</button>`)
@@ -179,6 +400,7 @@
     document.getElementById("reviewsEmpty").hidden = !!list.length;
     // Sin opiniones: una sola invitación a lo ancho, sin el resumen vacío al lado
     document.getElementById("reviewsWrap").classList.toggle("is-empty", !list.length);
+    document.getElementById("reviewsPromise").hidden = !!list.length;
     document.getElementById("reviewsBar").hidden = list.length < 2;
     document.getElementById("reviewsMore").hidden = list.length <= shown;
 

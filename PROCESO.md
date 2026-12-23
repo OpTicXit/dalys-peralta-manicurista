@@ -120,3 +120,16 @@ Están en Vercel, no en el computador. Si quieres una copia propia de vez en cua
 | `marketing/` | QR, pantalla final, video, guion y fotos originales (no se publican) |
 | `scripts/dev.mjs` | Servidor local para probar |
 | `PROCESO.md` | Este archivo |
+
+## Rediseño "supermercado" (diciembre 2026)
+
+- **Góndola 3D**: los diseños se ven como frascos de esmalte en un estante (Three.js + GSAP).
+  El código fuente está en `src/gondola.js`; la página usa el archivo compilado `assets/js/gondola.js`.
+  Si cambias `src/gondola.js`, recompila con `npm install` y luego `npm run build:3d`, y sube los dos archivos.
+  Se carga solo cuando llegas al catálogo, baja la calidad sola si el equipo va lento y se pausa cuando no está en pantalla.
+- **Fichas tipo producto**: cada diseño tiene número de artículo, tabla "Información de belleza" y código de barras.
+- **Canasta**: las clientas agregan diseños y el botón "Pagar en caja" envía el tiquete a Dalys por WhatsApp
+  (no se cobra nada en la web).
+- **Panel**: cada diseño tiene ahora Duración, Incluye, Color del frasco y Acabado (cromado, degradado, francesa...).
+- **Inicio**: el logo grande es la imagen principal, con un tiquete detrás; también aparece en la barra de arriba.
+- **Mis trabajos**: mientras Dalys no suba fotos aparte, se muestran las fotos de sus diseños.

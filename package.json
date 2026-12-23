@@ -3,9 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node scripts/dev.mjs"
+    "dev": "node scripts/dev.mjs",
+    "build:3d": "esbuild src/gondola.js --bundle --format=esm --minify --target=es2020 --legal-comments=none --outfile=assets/js/gondola.js"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "gsap": "^3.15.1",
+    "three": "^0.188.0"
   }
 }

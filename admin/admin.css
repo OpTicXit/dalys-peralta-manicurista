@@ -55,6 +55,8 @@ input, textarea, button { font: inherit; }
 .field > span { color: var(--muted); font-weight: 400; }
 .field input, .field textarea { width: 100%; padding: .65em .8em; border: 1px solid var(--line); border-radius: 10px; background: var(--cream); font-size: .95rem; }
 .field textarea { min-height: 80px; resize: vertical; }
+.field input[type=color] { height: 42px; padding: .2em; cursor: pointer; }
+.field select { width: 100%; padding: .65em .8em; border: 1px solid var(--line); border-radius: 10px; background: var(--cream); font-size: .95rem; }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
 
 .photo-row { display: flex; gap: 1rem; align-items: center; }

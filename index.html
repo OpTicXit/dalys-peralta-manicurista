@@ -30,7 +30,7 @@
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Poppins:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -78,16 +78,18 @@
   <!-- ============ NAV ============ -->
   <header class="nav" id="nav">
     <div class="container nav__inner">
-      <a href="#inicio" class="nav__logo"><span data-brand>Dalys Peralta</span></a>
+      <a href="#inicio" class="nav__logo"><img src="assets/logo.jpg" alt="" width="40" height="40" class="nav__logo-img" /><span data-brand>Dalys Peralta</span></a>
       <nav class="nav__links" id="navLinks">
         <a href="#sobre-mi">Sobre mí</a>
         <a href="#servicios">Catálogo</a>
         <a href="#como-agendar">Cómo agendar</a>
         <a href="#testimonios">Opiniones</a>
+        <a href="#canasta">Canasta</a>
         <a href="#faq">Preguntas</a>
         <a href="#" class="btn btn--small" data-wa="Hola Dalys! Quiero agendar una cita 💅" data-wa-menu>Agendar</a>
       </nav>
       <div class="nav__right">
+        <a href="#canasta" class="cart-btn" aria-label="Ver mi canasta">🛒<span class="cart-btn__n" data-cart-count hidden>0</span></a>
         <button class="theme-toggle accent-toggle" id="accentToggle" type="button" aria-label="Cambiar a estilo rosado"><span class="swatch"></span></button>
         <button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar a modo claro">☀️</button>
         <button class="nav__toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
@@ -122,8 +124,26 @@
       </div>
 
       <div class="hero__visual reveal">
-        <div class="hero__photo hero__photo--logo">
-          <img src="assets/logo.jpg" alt="Logo de Dalys Peralta, manicurista" />
+        <div class="hero__brand">
+          <div class="hero__photo hero__photo--logo">
+            <img src="assets/logo.jpg" alt="Logo de Dalys Peralta, manicurista" width="1000" height="1000" fetchpriority="high" />
+          </div>
+          <span class="hero__seal" aria-hidden="true">✦ NAIL STUDIO ✦</span>
+        </div>
+        <div class="hero-ticket ticket" aria-hidden="true">
+          <p class="hero-ticket__center">NAIL STUDIO · MANOS Y PIES<br>CITA PREVIA POR WHATSAPP</p>
+          <p class="hero-ticket__rule" aria-hidden="true"></p>
+          <ul class="hero-ticket__lines">
+            <li><span>Manicure</span><span>✓</span></li>
+            <li><span>Pedicure</span><span>✓</span></li>
+            <li><span>Semipermanente</span><span>✓</span></li>
+            <li><span>Polygel · Builder gel</span><span>✓</span></li>
+            <li><span>Base rubber</span><span>✓</span></li>
+          </ul>
+          <p class="hero-ticket__rule" aria-hidden="true"></p>
+          <p class="hero-ticket__total"><span>TOTAL</span><span>UÑAS FELICES</span></p>
+          <p class="hero-ticket__center">*** GRACIAS POR SU VISITA ***</p>
+          <div class="hero-ticket__barcode" data-barcode="Dalys Peralta"></div>
         </div>
       </div>
     </div>
@@ -164,6 +184,11 @@
         <h2>Diseños, precios y mis trabajos</h2>
         <p>Elige tu diseño, mira cómo quedan y agenda directo por WhatsApp.</p>
         <p class="price-note">💎 El valor final depende del diseño, el largo y la pedrería.</p>
+      </div>
+      <!-- Góndola 3D: un frasco de esmalte por diseño (Three.js, se carga al acercarse) -->
+      <div class="gondola" id="gondola">
+        <div class="gondola__stage"></div>
+        <p class="gondola__hint">Pasa el cursor o toca un frasco para ver su ficha</p>
       </div>
       <div class="grid services__grid" id="designsGrid"></div>
 
@@ -294,6 +319,18 @@
             <button class="btn" type="button" data-open-review>✍️ Escribir mi opinión</button>
             <small>Toma menos de un minuto · No necesitas cuenta</small>
           </div>
+          <aside class="promise ticket" id="reviewsPromise" aria-label="Lo que te ofrezco">
+            <p class="help-card__title">GARANTÍA DE SERVICIO</p>
+            <ul class="hero-ticket__lines">
+              <li><span>Atención</span><span>Una clienta a la vez</span></li>
+              <li><span>Herramientas</span><span>Esterilizadas</span></li>
+              <li><span>Limas</span><span>Desechables</span></li>
+              <li><span>Productos</span><span>Profesionales</span></li>
+              <li><span>Diseño</span><span>A tu medida</span></li>
+            </ul>
+            <p class="hero-ticket__rule" aria-hidden="true"></p>
+            <p class="hero-ticket__center">TU OPINIÓN AYUDA A OTRAS CLIENTAS</p>
+          </aside>
           <button class="btn btn--ghost reviews__more" type="button" id="reviewsMore" hidden>Ver más opiniones</button>
         </div>
       </div>
@@ -307,6 +344,17 @@
         <p class="eyebrow">Preguntas frecuentes</p>
         <h2>Antes de tu cita</h2>
         <p>¿Tienes otra duda? <a href="#" class="link" data-wa="Hola Dalys! Tengo una pregunta: " data-wa-menu>Pregúntame por WhatsApp</a>.</p>
+        <div class="help-card ticket">
+          <img src="assets/logo.jpg" alt="" class="help-card__logo" loading="lazy" />
+          <p class="help-card__title">ATENCIÓN A CLIENTAS</p>
+          <ul class="hero-ticket__lines">
+            <li><span>Agenda</span><span>WhatsApp</span></li>
+            <li data-hours-row><span>Horario</span><span>Flexible</span></li>
+            <li><span>Anticipo</span><span>No se cobra</span></li>
+            <li><span>Pago</span><span>El día de la cita</span></li>
+          </ul>
+          <a href="#" class="btn btn--small help-card__btn" data-wa="Hola Dalys! Tengo una pregunta: " data-wa-menu>Escribir a Dalys</a>
+        </div>
       </div>
       <div class="faq__list reveal">
         <details>
@@ -345,6 +393,57 @@
     </div>
   </section>
 
+  <!-- ============ CANASTA ============ -->
+  <section class="section cart" id="canasta">
+    <div class="container cart__inner">
+      <div class="section__head section__head--left reveal">
+        <p class="eyebrow">Caja</p>
+        <h2>Tu canasta</h2>
+        <p>Arma tu cita como en el supermercado: agrega los diseños que quieres y envíale el tiquete a Dalys por WhatsApp. Ella te confirma el día, la hora y el valor final.</p>
+        <p class="cart__fine">El total es un estimado: el valor final depende del diseño, el largo y la pedrería.</p>
+        <ol class="cart-steps">
+          <li><b>01</b><div><strong>Agrega a la canasta</strong><span>Desde las fichas del catálogo o tocando los frascos de la góndola.</span></div></li>
+          <li><b>02</b><div><strong>Paga en caja</strong><span>El botón arma tu tiquete y lo envía a Dalys por WhatsApp.</span></div></li>
+          <li><b>03</b><div><strong>Confirma tu cita</strong><span>Dalys te responde con el día, la hora y el valor final. Pagas el día de tu cita.</span></div></li>
+        </ol>
+        <a href="#servicios" class="btn btn--ghost cart-steps__cta">Seguir comprando</a>
+      </div>
+
+      <div class="receipt-wrap reveal">
+        <div class="receipt ticket">
+          <header class="receipt__head">
+            <strong>DALYS PERALTA</strong>
+            <span>NAIL STUDIO · MANICURISTA</span>
+            <span>WHATSAPP <span data-phone>+57 305 234 2989</span></span>
+          </header>
+          <p class="receipt__meta"><span>TIQUETE Nº <b id="cartTicketNo">000000</b></span><span id="cartDate"></span></p>
+          <p class="hero-ticket__rule" aria-hidden="true"></p>
+
+          <div id="cartEmpty" class="receipt__empty">
+            <p>TU CANASTA ESTÁ VACÍA</p>
+            <small>Agrega diseños desde el catálogo o tocando los frascos de la góndola.</small>
+            <a href="#servicios" class="btn btn--small">Ir al catálogo</a>
+          </div>
+
+          <div id="cartFull" hidden>
+            <p class="receipt__cols"><span>CANT · DESCRIPCIÓN</span><span>VALOR</span></p>
+            <ul class="cart__list" id="cartItems"></ul>
+            <p class="hero-ticket__rule" aria-hidden="true"></p>
+            <p class="receipt__line"><span id="cartCount">0 ARTÍCULOS</span></p>
+            <p class="receipt__total"><span>TOTAL ESTIMADO</span><span id="cartTotal">$ 0</span></p>
+            <p class="receipt__note" id="cartNote"></p>
+            <a href="#" class="btn receipt__pay" id="cartPay" target="_blank" rel="noopener">Pagar en caja · enviar por WhatsApp</a>
+            <button type="button" class="receipt__clear" id="cartClear">Vaciar canasta</button>
+          </div>
+
+          <p class="hero-ticket__rule" aria-hidden="true"></p>
+          <p class="hero-ticket__center">*** GRACIAS POR SU VISITA ***<br>NO SE COBRA ANTICIPO · PAGAS EL DÍA DE TU CITA</p>
+          <div class="hero-ticket__barcode" data-barcode="Canasta Dalys"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ CTA FINAL / CONTACTO ============ -->
   <section class="cta" id="contacto">
     <div class="container cta__inner reveal">
@@ -364,6 +463,7 @@
   <footer class="footer">
     <div class="container footer__inner">
       <p>© <span id="year"></span> <span data-brand>Dalys Peralta</span>. Todos los derechos reservados.</p>
+      <div class="footer__barcode" data-barcode="Dalys Peralta Manicurista"></div>
       <div class="footer__links">
         <a href="#" data-instagram>Instagram</a>
         <a href="#" data-wa="Hola Dalys! Quiero más información 💅" data-wa-menu>WhatsApp</a>
