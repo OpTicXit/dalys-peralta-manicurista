@@ -15,7 +15,10 @@ const SERIF = '"Cormorant Garamond", Georgia, serif';
 const PAPER = "#fbf6ec";
 const INK = "#2b231d";
 
-export function mount(container, products, { onPick } = {}) {
+/** Cede el turno al navegador para que la página siga respondiendo entre un paso y otro. */
+const breathe = () => new Promise((r) => setTimeout(r, 0));
+
+export async function mount(container, products, { onPick } = {}) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const dpr = devicePixelRatio || 1;
   const weak = (navigator.hardwareConcurrency || 8) <= 4 || matchMedia("(max-width: 640px)").matches;
@@ -29,9 +32,12 @@ export function mount(container, products, { onPick } = {}) {
   container.appendChild(renderer.domElement);
   renderer.domElement.setAttribute("aria-hidden", "true");
 
+  await breathe();
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+  await breathe();
 
   const key = new THREE.DirectionalLight(0xfff1dc, 1.6);
   key.position.set(3, 6, 5);
@@ -159,7 +165,7 @@ export function mount(container, products, { onPick } = {}) {
   let visible = false;
   let needsRender = true;
   let introDone = false;
-  const clock = new THREE.Clock();
+  const start = performance.now();
 
   function intro() {
     if (introDone) return;
@@ -197,7 +203,8 @@ export function mount(container, products, { onPick } = {}) {
     if (capped && now - last < 31) return;
     const dt = last ? now - last : 16;
     last = now;
-    const t = clock.getElapsedTime();
+    if (dt > 250) frameTime = 0; // estuvo en pausa: no cuenta como lentitud
+    const t = (performance.now() - start) / 1000;
     if (!reduce) {
       bottles.forEach((b) => (b.sway.rotation.y = Math.sin(t * 0.6 + b.phase) * 0.28));
       root.rotation.y += (parallax.x * 0.12 - root.rotation.y) * 0.06;
@@ -205,16 +212,8 @@ export function mount(container, products, { onPick } = {}) {
     } else if (!needsRender) return;
     renderer.render(scene, camera);
     needsRender = false;
-    adapt(now, dt);
+    if (dt <= 250) adapt(now, dt);
   }
-
-  new IntersectionObserver(
-    ([e]) => {
-      visible = e.isIntersecting;
-      if (visible) intro();
-    },
-    { threshold: 0.15 }
-  ).observe(container);
 
   let lastW = container.clientWidth;
   new ResizeObserver(() => {
@@ -226,6 +225,25 @@ export function mount(container, products, { onPick } = {}) {
   }).observe(container);
 
   build();
+  // Compila materiales y sube texturas por partes, antes de mostrar nada: así no hay tirón al llegar
+  await breathe();
+  await renderer.compileAsync(scene, camera);
+  const textures = new Set();
+  scene.traverse((o) => o.material && o.material.map && textures.add(o.material.map));
+  for (const t of textures) {
+    renderer.initTexture(t);
+    await breathe();
+  }
+  renderer.render(scene, camera);
+
+  new IntersectionObserver(
+    ([e]) => {
+      visible = e.isIntersecting;
+      if (visible) intro();
+    },
+    { threshold: 0.15 }
+  ).observe(container);
+
   loop();
   return { renderer };
 }
@@ -246,7 +264,7 @@ function polishMaterial(p) {
   if (p.acabado === "cromado") {
     return new THREE.MeshPhysicalMaterial({
       color: 0xf4f1ff, metalness: 0.85, roughness: 0.08, iridescence: 1, iridescenceIOR: 1.8,
-      iridescenceThicknessRange: [250, 800], clearcoat: 1, envMapIntensity: 1.6,
+      iridescenceThicknessMinimum: 250, iridescenceThicknessMaximum: 800, clearcoat: 1, envMapIntensity: 1.6,
     });
   }
   const mat = new THREE.MeshPhysicalMaterial({ color, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.05 });

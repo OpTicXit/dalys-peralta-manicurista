@@ -242,11 +242,19 @@
     }
   })();
   if (gondola && webgl && products.length && location.protocol.startsWith("http")) {
+    const stage = gondola.querySelector(".gondola__stage");
+    // Reserva el alto final (misma cuenta que src/gondola.js) para que el contenido no salte al cargar
+    const stageW = stage.clientWidth || 800;
+    const perRow = stageW < 640 ? 2 : Math.min(products.length, 5);
+    stage.style.height = `${Math.round(Math.min(stageW / perRow, 300) * 1.18 * Math.ceil(products.length / perRow) + 30)}px`;
+    let started = false;
     const load = async () => {
+      if (started) return;
+      started = true;
       try {
         await Promise.all([document.fonts.load('700 40px "Space Mono"'), document.fonts.load('600 80px "Cormorant Garamond"')]).catch(() => {});
         const mod = await import("./assets/js/gondola.js");
-        mod.mount(gondola.querySelector(".gondola__stage"), products, {
+        await mod.mount(stage, products, {
           onPick: (i) => {
             const card = document.getElementById(`producto-${i}`);
             card.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -268,6 +276,11 @@
       }
     }, { rootMargin: "600px 0px" });
     io.observe(gondola);
+    // Se prepara con calma mientras la clienta mira el inicio, salvo si tiene ahorro de datos
+    if (!(navigator.connection && navigator.connection.saveData)) {
+      const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+      addEventListener("load", () => setTimeout(() => idle(load), 1200), { once: true });
+    }
   } else if (gondola) {
     gondola.hidden = true;
   }
