@@ -246,7 +246,7 @@
     // Reserva el alto final (misma cuenta que src/gondola.js) para que el contenido no salte al cargar
     const stageW = stage.clientWidth || 800;
     const perRow = stageW < 640 ? 2 : Math.min(products.length, 5);
-    stage.style.height = `${Math.round(Math.min(stageW / perRow, 300) * 1.18 * Math.ceil(products.length / perRow) + 30)}px`;
+    stage.style.height = `${Math.round(Math.min(stageW / perRow, 300) * (perRow === 2 ? 1.5 : 1.18) * Math.ceil(products.length / perRow) + 30)}px`;
     let started = false;
     const load = async () => {
       if (started) return;

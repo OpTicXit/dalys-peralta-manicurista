@@ -21,10 +21,10 @@ const breathe = () => new Promise((r) => setTimeout(r, 0));
 export async function mount(container, products, { onPick } = {}) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const dpr = devicePixelRatio || 1;
-  const weak = (navigator.hardwareConcurrency || 8) <= 4 || matchMedia("(max-width: 640px)").matches;
-  // En pantallas de alta densidad el suavizado sobra; en equipos modestos se baja la resolución
-  const renderer = new THREE.WebGLRenderer({ antialias: dpr < 1.5, alpha: true, powerPreference: "high-performance" });
-  let quality = Math.min(dpr, weak ? 1.5 : 2);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  // Nitidez: nunca baja de `minQuality`, para que las etiquetas siempre se lean
+  let quality = Math.min(dpr, 2.5);
+  const minQuality = Math.min(dpr, 1.75);
   renderer.setPixelRatio(quality);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -60,7 +60,7 @@ export async function mount(container, products, { onPick } = {}) {
     const gap = 1.55;
     const rowH = 2.75;
     layout = { perRow, rows, gap, rowH };
-    container.style.height = `${Math.round(Math.min(w / perRow, 300) * 1.18 * rows + 30)}px`;
+    container.style.height = `${Math.round(Math.min(w / perRow, 300) * (perRow === 2 ? 1.5 : 1.18) * rows + 30)}px`;
 
     for (let r = 0; r < rows; r++) {
       const items = products.slice(r * perRow, r * perRow + perRow);
@@ -178,7 +178,9 @@ export async function mount(container, products, { onPick } = {}) {
     });
   }
 
-  // Resolución y velocidad automáticas: si los cuadros tardan, baja la calidad hasta ir fluido
+  // Si va lento, primero baja un poco la nitidez (hasta el mínimo) y luego el número de cuadros.
+  // 30 cuadros por segundo es normal con ahorro de batería: solo cuenta como lento lo que tarda más que eso.
+  const SLOW = 42;
   let frames = 0;
   let slowSince = performance.now();
   let frameTime = 0;
@@ -186,14 +188,14 @@ export async function mount(container, products, { onPick } = {}) {
   let last = 0;
   function adapt(now, dt) {
     frameTime = frameTime ? frameTime * 0.9 + dt * 0.1 : dt;
-    if (++frames < 30 || now - slowSince < 1000) return;
-    if (frameTime > 22 && quality > 0.75) {
-      quality = Math.max(0.75, quality - 0.25);
+    if (++frames < 30 || now - slowSince < 1000 || frameTime < SLOW) return;
+    slowSince = now;
+    if (quality > minQuality) {
+      quality = Math.max(minQuality, quality - 0.4);
       renderer.setPixelRatio(quality);
       fit();
-      slowSince = now;
-    } else if (frameTime > 22 && !capped) {
-      capped = true; // último recurso: 30 cuadros por segundo
+    } else {
+      capped = true;
     }
   }
 
@@ -334,7 +336,7 @@ function makeBottle(p) {
   const arc = 2.1;
   const label = new THREE.Mesh(
     new THREE.CylinderGeometry(0.465, 0.465, 0.5, 24, 1, true, -arc / 2, arc),
-    new THREE.MeshStandardMaterial({ map: labelTexture(p), roughness: 0.75, transparent: true })
+    new THREE.MeshBasicMaterial({ map: labelTexture(p), toneMapped: false }) // sin luces: el texto conserva su contraste
   );
   label.position.y = 0.45;
   g.add(label);
@@ -355,17 +357,31 @@ function labelTexture(p) {
   g.fillStyle = PAPER;
   g.fillRect(0, 0, 1024, 512);
   g.strokeStyle = "#c9a15b";
-  g.lineWidth = 6;
+  g.lineWidth = 10;
   g.strokeRect(14, 14, 996, 484);
-  g.fillStyle = INK;
+  g.fillStyle = "#1d1611";
   g.textAlign = "center";
-  g.font = `700 40px ${MONO}`;
-  g.fillText("DALYS PERALTA", 512, 90);
-  g.font = `600 ${p.nombre.length > 14 ? 112 : 132}px ${SERIF}`;
-  g.fillText(p.nombre, 512, 238, 940);
-  g.fillRect(150, 272, 724, 4);
-  drawBarcode(g, p.sku, 262, 300, 500, 160);
-  return Object.assign(new THREE.CanvasTexture(c), { colorSpace: THREE.SRGBColorSpace, anisotropy: 4 });
+  // El nombre, lo más grande que quepa: en dos líneas si tiene varias palabras
+  const words = p.nombre.split(" ");
+  const half = Math.ceil(words.length / 2);
+  const lines = words.length > 1 ? [words.slice(0, half).join(" "), words.slice(half).join(" ")] : [p.nombre];
+  let size = lines.length > 1 ? 168 : 210;
+  const font = () => (g.font = `600 ${size}px ${SERIF}`);
+  font();
+  while (size > 70 && lines.some((l) => g.measureText(l).width > 800)) {
+    size -= 6;
+    font();
+  }
+  const mid = 190 + size * 0.3;
+  g.strokeStyle = "#1d1611";
+  g.lineWidth = 4; // engrosa los trazos finos de la letra
+  lines.forEach((l, i) => {
+    const y = mid + (i - (lines.length - 1) / 2) * size * 0.84;
+    g.fillText(l, 512, y);
+    g.strokeText(l, 512, y);
+  });
+  drawBarcode(g, p.sku, 262, 372, 500, 100);
+  return Object.assign(new THREE.CanvasTexture(c), { colorSpace: THREE.SRGBColorSpace, anisotropy: 8 });
 }
 
 function drawBarcode(g, sku, x, y, w, h) {
@@ -373,9 +389,7 @@ function drawBarcode(g, sku, x, y, w, h) {
   if (!bits) return;
   const m = w / bits.length;
   g.fillStyle = INK;
-  [...bits].forEach((b, i) => b === "1" && g.fillRect(x + i * m, y, Math.ceil(m), h - 26));
-  g.font = `400 30px ${MONO}`;
-  g.fillText(sku, x + w / 2, y + h + 2);
+  [...bits].forEach((b, i) => b === "1" && g.fillRect(x + i * m, y, Math.ceil(m), h));
 }
 
 let shadowTex;
@@ -401,27 +415,30 @@ function makeShelf(width, y, items, perRow, gap) {
 
   // Riel de precios al frente, como en el supermercado
   const c = document.createElement("canvas");
-  c.width = 256 * Math.max(perRow, items.length);
-  c.height = 96;
+  const cell = 660;
+  c.width = cell * items.length;
+  c.height = Math.round((cell * 0.34) / gap);
   const ctx = c.getContext("2d");
   ctx.fillStyle = "#c9a15b";
   ctx.fillRect(0, 0, c.width, c.height);
   items.forEach((p, i) => {
-    const cx = (i + 0.5) * (c.width / items.length);
+    const cx = (i + 0.5) * cell;
     ctx.fillStyle = PAPER;
-    ctx.fillRect(cx - 108, 10, 216, 76);
-    ctx.fillStyle = INK;
+    ctx.fillRect(cx - 290, 9, 580, c.height - 18);
+    ctx.fillStyle = "#1d1611";
     ctx.textAlign = "center";
-    ctx.font = `700 20px ${MONO}`;
-    ctx.fillText(p.nombre.toUpperCase().slice(0, 16), cx, 40);
-    ctx.font = `400 18px ${MONO}`;
-    ctx.fillText(p.precio || "CONSULTAR", cx, 70);
+    ctx.font = `700 54px ${MONO}`;
+    ctx.fillText(p.nombre.toUpperCase(), cx, 66, 550);
+    ctx.font = `700 42px ${MONO}`;
+    ctx.fillStyle = "#8a5f22";
+    ctx.fillText((p.precio || "Consultar").toUpperCase(), cx, 118, 550);
   });
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
   const rail = new THREE.Mesh(
-    new THREE.PlaneGeometry(items.length * gap, 0.3),
-    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 })
+    new THREE.PlaneGeometry(items.length * gap, 0.34),
+    new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })
   );
   rail.position.set(0, y - 0.2, 0.66);
   g.add(rail);

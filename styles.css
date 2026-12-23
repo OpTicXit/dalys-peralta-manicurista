@@ -1423,3 +1423,5 @@ body { counter-reset: pasillo; }
 }
 @media (max-width: 340px) { .nav .accent-toggle { display: none; } }
 .hero { overflow-x: clip; }
+.solo-tactil { display: none; }
+@media (hover: none) { .solo-mouse { display: none; } .solo-tactil { display: inline; } }
