@@ -156,3 +156,7 @@ No hay que activar ni quitar nada.
 | Navidad | 1 – 26 dic | `?tema=navidad` |
 
 `?tema=ninguno` muestra la página sin decoración. Fechas, colores y frases se cambian en la lista `TEMAS` de `temas.js`.
+
+Cada tema tiene además su propio fondo (cielo, astro y paisaje: pinos nevados, ciudad con fuegos artificiales, desierto,
+flores, montañas, palmas de cera, castillo, playa...) en modo oscuro y claro, y sus figuras caen por toda la página.
+Fuera de las celebraciones vuelve el fondo de ondas doradas. Los dibujos están en `PAISAJES` y `CIELOS` de `temas.js`.
