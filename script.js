@@ -53,7 +53,6 @@
       return `<figure class="${cls}"><svg viewBox="0 0 ${bits.length} 40" preserveAspectRatio="none" aria-hidden="true">${rects}</svg><figcaption>${sku}</figcaption></figure>`;
     },
   };
-  window.dpBarcode = barcode;
   document.querySelectorAll("[data-barcode]").forEach((el) => (el.innerHTML = barcode.svg(barcode.sku(el.dataset.barcode))));
   if (phone.startsWith("57") && phone.length === 12) {
     const pretty = `+57 ${phone.slice(2, 5)} ${phone.slice(5, 8)} ${phone.slice(8)}`;
@@ -88,7 +87,6 @@
   const grid = document.getElementById("designsGrid");
   const products = (cfg.disenos || []).filter((d) => d.nombre).map((d, i) => ({
     ...d,
-    sku: barcode.sku(d.nombre),
     color: colorOf(d, i),
     acabado: finishOf(d),
   }));
@@ -121,7 +119,6 @@
           <div class="product__buy">
             <p class="product__price">${d.precio ? esc(d.precio)
               : `<a href="#" class="price-ask" data-wa="${esc(`Hola Dalys! ¿Cuánto cuesta el diseño ${d.nombre}? 💅`)}">Precio: consultar</a>`}</p>
-            ${barcode.svg(d.sku, "barcode barcode--sm")}
           </div>
           <div class="product__actions">
             <button type="button" class="btn" data-add="${i}">🛒 Agregar a la canasta</button>
@@ -169,7 +166,6 @@
             <span class="cart__dots" aria-hidden="true"></span>
             <span class="cart__value">${priceNum(l.p.precio) ? money(priceNum(l.p.precio) * l.qty) : "A CONSULTAR"}</span>
           </div>
-          ${barcode.svg(l.p.sku, "barcode barcode--xs")}
         </li>`
       )
       .join("");

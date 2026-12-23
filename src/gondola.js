@@ -3,7 +3,7 @@
  * Se empaqueta con `npm run build:3d` → assets/js/gondola.js (lo carga script.js solo cuando hace falta).
  *
  *   mount(contenedor, productos, { onPick(i), onAdd(i) })
- *   productos: [{ nombre, precio, color, acabado, sku }]
+ *   productos: [{ nombre, precio, color, acabado }]
  *     acabado: "cromado" | "degradado" | "francesa" | "normal"
  */
 import * as THREE from "three";
@@ -365,14 +365,14 @@ function labelTexture(p) {
   const words = p.nombre.split(" ");
   const half = Math.ceil(words.length / 2);
   const lines = words.length > 1 ? [words.slice(0, half).join(" "), words.slice(half).join(" ")] : [p.nombre];
-  let size = lines.length > 1 ? 168 : 210;
+  let size = lines.length > 1 ? 200 : 230;
   const font = () => (g.font = `600 ${size}px ${SERIF}`);
   font();
   while (size > 70 && lines.some((l) => g.measureText(l).width > 800)) {
     size -= 6;
     font();
   }
-  const mid = 190 + size * 0.3;
+  const mid = 256 + size * 0.3;
   g.strokeStyle = "#1d1611";
   g.lineWidth = 4; // engrosa los trazos finos de la letra
   lines.forEach((l, i) => {
@@ -380,16 +380,7 @@ function labelTexture(p) {
     g.fillText(l, 512, y);
     g.strokeText(l, 512, y);
   });
-  drawBarcode(g, p.sku, 262, 372, 500, 100);
   return Object.assign(new THREE.CanvasTexture(c), { colorSpace: THREE.SRGBColorSpace, anisotropy: 8 });
-}
-
-function drawBarcode(g, sku, x, y, w, h) {
-  const bits = (window.dpBarcode && window.dpBarcode.bits(sku)) || "";
-  if (!bits) return;
-  const m = w / bits.length;
-  g.fillStyle = INK;
-  [...bits].forEach((b, i) => b === "1" && g.fillRect(x + i * m, y, Math.ceil(m), h));
 }
 
 let shadowTex;
