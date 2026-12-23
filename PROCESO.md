@@ -133,3 +133,26 @@ Están en Vercel, no en el computador. Si quieres una copia propia de vez en cua
 - **Panel**: cada diseño tiene ahora Duración, Incluye, Color del frasco y Acabado (cromado, degradado, francesa...).
 - **Inicio**: el logo grande es la imagen principal, con un tiquete detrás; también aparece en la barra de arriba.
 - **Mis trabajos**: mientras Dalys no suba fotos aparte, se muestran las fotos de sus diseños.
+
+## Temas por fecha (`temas.js`)
+
+La página se decora sola según la fecha de Colombia y vuelve a su estilo normal al terminar cada celebración.
+No hay que activar ni quitar nada.
+
+| Tema | Cuándo | Para verlo antes |
+|---|---|---|
+| Año Nuevo | 27 dic – 3 ene | `?tema=ano-nuevo` |
+| Reyes | 4 – 12 ene | `?tema=reyes` |
+| San Valentín | 1 – 15 feb | `?tema=san-valentin` |
+| Día de la Mujer | 1 – 10 mar | `?tema=dia-mujer` |
+| Día de la Niñez | semana del último sábado de abril | `?tema=dia-ninez` |
+| Día de la Madre | 1 may – segundo domingo | `?tema=dia-madre` |
+| Día del Padre | 10 días antes – tercer domingo de junio | `?tema=dia-padre` |
+| 20 de Julio | 13 – 21 jul | `?tema=independencia` |
+| Temporada de flores | 1 – 15 ago | `?tema=flores` |
+| Amor y Amistad | 12 días antes – tercer sábado de septiembre (y el domingo) | `?tema=amor-amistad` |
+| Halloween | 15 – 31 oct | `?tema=halloween` |
+| Fiestas de Noviembre | 1 – 15 nov | `?tema=fiestas-noviembre` |
+| Navidad | 1 – 26 dic | `?tema=navidad` |
+
+`?tema=ninguno` muestra la página sin decoración. Fechas, colores y frases se cambian en la lista `TEMAS` de `temas.js`.

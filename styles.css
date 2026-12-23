@@ -1313,3 +1313,63 @@ body { counter-reset: pasillo; }
   .nav__logo-img { width: 34px; height: 34px; }
   .nav__logo { font-size: 1.3rem; gap: 0.45rem; }
 }
+
+/* ===== Temas por fecha (temas.js pone data-evento y los colores --ev1, --ev2, --ev3) ===== */
+[data-evento] {
+  --cta-bg: linear-gradient(135deg, color-mix(in srgb, var(--ev1) 40%, #0d0806), color-mix(in srgb, var(--ev1) 62%, #1a0f0a) 55%, color-mix(in srgb, var(--ev3) 55%, #1a0f0a));
+}
+[data-theme="dark"][data-evento] {
+  --silk-a: var(--ev1);
+  --silk-b: color-mix(in srgb, var(--ev3) 55%, #000);
+  --silk-c: var(--ev2);
+  --nav-tint: color-mix(in srgb, var(--ev1) 42%, transparent);
+  --glow1: color-mix(in srgb, var(--ev1) 20%, transparent);
+  --glow2: color-mix(in srgb, var(--ev3) 18%, transparent);
+}
+[data-theme="light"][data-evento] {
+  --glow1: color-mix(in srgb, var(--ev1) 24%, #fff);
+  --glow2: color-mix(in srgb, var(--ev3) 20%, #fff);
+}
+[data-theme="dark"][data-evento] .nav::after { background: linear-gradient(90deg, var(--ev1), var(--ev2) 50%, var(--ev3)); }
+
+[data-evento] .hero { position: relative; overflow: hidden; overflow: clip; padding-top: 150px; }
+[data-evento] .hero__inner { position: relative; z-index: 1; }
+.evento-deco { position: absolute; inset: 0; pointer-events: none; }
+.evento-guirnalda { position: absolute; inset: 72px 0 auto; height: 56px; }
+.evento-guirnalda b { position: absolute; inset: 0; background: 50% 0 / 360px 56px repeat-x; animation: evento-brillo 2.6s ease-in-out infinite alternate; }
+.evento-guirnalda b + b { animation-delay: -2.6s; }
+@keyframes evento-brillo { from { opacity: 1; } to { opacity: 0.55; } }
+
+.evento-deco i { position: absolute; top: 0; width: var(--s); height: var(--s); opacity: 0; animation: evento-cae var(--t) linear var(--e) infinite; }
+.evento-deco i svg { display: block; width: 100%; height: 100%; }
+@keyframes evento-cae {
+  from { transform: translate3d(0, 90px, 0) rotate(0); opacity: 0; }
+  12% { opacity: 0.7; }
+  80% { opacity: 0.5; }
+  to { transform: translate3d(var(--x), 900px, 0) rotate(300deg); opacity: 0; }
+}
+[data-theme="light"][data-evento="navidad"] .evento-deco i { filter: invert(0.35) sepia(0.3) hue-rotate(170deg); }
+.evento-deco.is-quieta * { animation-play-state: paused; }
+
+.evento-aviso {
+  display: inline-block; margin-bottom: 1.2rem; padding: 0.55em 1.2em; border-radius: 999px;
+  font-size: 0.9rem; font-weight: 500; color: var(--ink); text-decoration: none;
+  background: color-mix(in srgb, var(--ev1) 20%, var(--cream)); border: 1px solid var(--ev1);
+  transition: transform 0.25s, background 0.25s;
+}
+.evento-aviso:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--ev1) 34%, var(--cream)); }
+
+.evento-adorno { position: absolute; z-index: 3; top: -34px; right: -22px; width: 104px; transform: rotate(14deg); filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.4)); }
+.evento-adorno svg { display: block; width: 100%; }
+.evento-adorno--gorro { width: 150px; top: -84px; left: -44px; right: auto; transform: scaleX(-1) rotate(16deg); }
+
+@media (max-width: 760px) {
+  [data-evento] .hero { padding-top: 158px; }
+  .evento-adorno { width: 70px; top: -24px; right: -14px; }
+  .evento-adorno--gorro { width: 96px; top: -54px; left: -16px; right: auto; }
+  .evento-aviso { font-size: 0.82rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .evento-guirnalda b { animation: none; }
+  .evento-deco i { display: none; }
+}

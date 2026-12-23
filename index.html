@@ -32,6 +32,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Poppins:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <script src="temas.js"></script>
 </head>
 <body>
 
@@ -142,12 +143,14 @@
           </ul>
           <p class="hero-ticket__rule" aria-hidden="true"></p>
           <p class="hero-ticket__total"><span>TOTAL</span><span>UÑAS FELICES</span></p>
-          <p class="hero-ticket__center">*** GRACIAS POR SU VISITA ***</p>
+          <p class="hero-ticket__center"><span data-saludo>*** GRACIAS POR SU VISITA ***</span></p>
           <div class="hero-ticket__barcode" data-barcode="Dalys Peralta"></div>
         </div>
       </div>
     </div>
   </section>
+
+  <script>window.dpTemas && dpTemas.decorar();</script>
 
   <!-- ============ SOBRE MÍ ============ -->
   <section class="section about" id="sobre-mi">
@@ -437,7 +440,7 @@
           </div>
 
           <p class="hero-ticket__rule" aria-hidden="true"></p>
-          <p class="hero-ticket__center">*** GRACIAS POR SU VISITA ***<br>NO SE COBRA ANTICIPO · PAGAS EL DÍA DE TU CITA</p>
+          <p class="hero-ticket__center"><span data-saludo>*** GRACIAS POR SU VISITA ***</span><br>NO SE COBRA ANTICIPO · PAGAS EL DÍA DE TU CITA</p>
           <div class="hero-ticket__barcode" data-barcode="Canasta Dalys"></div>
         </div>
       </div>
