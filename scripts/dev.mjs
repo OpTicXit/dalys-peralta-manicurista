@@ -14,10 +14,14 @@ const PORT = Number(process.env.PORT || 3000);
 const MIME = {
   ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript",
   ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg",
-  ".webp": "image/webp", ".svg": "image/svg+xml",
+  ".webp": "image/webp", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8", ".svg": "image/svg+xml",
 };
 
+// Las mismas cabeceras de seguridad que pone Vercel, para notar aquí si bloquean algo
+const { headers: rules } = JSON.parse(await fs.readFile(path.join(ROOT, "vercel.json"), "utf8"));
+
 http.createServer(async (req, res) => {
+  rules.flatMap((r) => r.headers).forEach((h) => res.setHeader(h.key, h.value));
   const url = new URL(req.url, `http://${req.headers.host}`);
   try {
     // ---- Funciones /api/* ----

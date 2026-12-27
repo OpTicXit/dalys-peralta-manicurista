@@ -299,20 +299,58 @@
   const lb = document.createElement("div");
   lb.className = "lightbox";
   lb.hidden = true;
+  lb.setAttribute("role", "dialog");
+  lb.setAttribute("aria-modal", "true");
+  lb.setAttribute("aria-label", "Foto ampliada");
   lb.innerHTML = '<button class="lightbox__close" aria-label="Cerrar">×</button><img alt="">';
   document.body.appendChild(lb);
   const lbImg = lb.querySelector("img");
+  const PHOTOS = ".gallery__item img, .card__photo img";
+  document.querySelectorAll(PHOTOS).forEach((img) => {
+    img.tabIndex = 0;
+    img.setAttribute("role", "button");
+    img.setAttribute("aria-label", `Ver foto en grande: ${img.alt}`);
+  });
+  let photoOpener = null;
+  const openPhoto = (img) => {
+    photoOpener = img;
+    lbImg.src = img.src;
+    lbImg.alt = img.alt;
+    lb.hidden = false;
+    lb.querySelector(".lightbox__close").focus({ preventScroll: true });
+  };
+  const closePhoto = () => {
+    if (lb.hidden) return;
+    lb.hidden = true;
+    photoOpener.focus({ preventScroll: true });
+  };
   document.addEventListener("click", (e) => {
-    const img = e.target.closest(".gallery__item img, .card__photo img");
-    if (img) {
-      lbImg.src = img.src;
-      lbImg.alt = img.alt;
-      lb.hidden = false;
-    } else if (!lb.hidden && (e.target === lb || e.target.closest(".lightbox__close"))) {
-      lb.hidden = true;
+    const img = e.target.closest(PHOTOS);
+    if (img) openPhoto(img);
+    else if (e.target === lb || e.target.closest(".lightbox__close")) closePhoto();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closePhoto();
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches?.(PHOTOS)) {
+      e.preventDefault();
+      openPhoto(e.target);
     }
   });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") lb.hidden = true; });
+
+  // ---- Con una ventana abierta, Tab se queda dentro de ella ----
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab") return;
+    const win = [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].find((d) => d.getClientRects().length);
+    if (!win) return;
+    // De cada grupo de estrellas solo una recibe el foco: la marcada o, si no hay, cualquiera de los extremos
+    const items = [...win.querySelectorAll("a[href], button, input, select, textarea")].filter((el) => !el.disabled && el.tabIndex >= 0 && el.getClientRects().length);
+    const at = document.activeElement;
+    const group = (el) => (el.type === "radio" ? el.name : el);
+    const edge = e.shiftKey ? items[0] : items[items.length - 1];
+    if (win.contains(at) && group(at) !== group(edge)) return;
+    e.preventDefault();
+    (e.shiftKey ? items[items.length - 1] : items[0]).focus();
+  });
 
   // ---- Dirección / horario: ocultar si están vacíos ----
   if (!cfg.address) document.querySelectorAll("[data-address-row]").forEach((el) => el.remove());
@@ -567,7 +605,7 @@
   fill("[data-owner]", cfg.owner);
   fill("[data-address]", cfg.address);
   fill("[data-hours]", cfg.hours);
-  if (cfg.brand) document.title = `${cfg.brand} · Manicurista`;
+  if (cfg.brand) document.title = `${cfg.brand} · Manicurista | Manicure, pedicure y polygel`;
 
   // ---- Redes sociales: solo las que estén puestas en el panel ----
   // `instagram`: contenido guardado antes de tener todas las redes
@@ -584,6 +622,15 @@
     if (ig) el.querySelector("a").href = enlaceRed(ig, ig.valor);
     else el.remove();
   });
+
+  // ---- Datos del negocio para Google: dirección y redes puestas en el panel ----
+  const ldEl = document.getElementById("datosNegocio");
+  if (ldEl) {
+    const ld = JSON.parse(ldEl.textContent);
+    if (cfg.address) ld.address.streetAddress = cfg.address;
+    if (redes.length) ld.sameAs = redes.map((r) => enlaceRed(r, r.valor));
+    ldEl.textContent = JSON.stringify(ld);
+  }
 
   // ---- Año en el footer ----
   const year = document.getElementById("year");
@@ -635,13 +682,17 @@
     toggle.classList.toggle("is-open", open);
     toggle.setAttribute("aria-expanded", open);
   });
-  links.querySelectorAll("a").forEach((a) =>
-    a.addEventListener("click", () => {
-      links.classList.remove("is-open");
-      toggle.classList.remove("is-open");
-      toggle.setAttribute("aria-expanded", "false");
-    })
-  );
+  const closeNav = () => {
+    links.classList.remove("is-open");
+    toggle.classList.remove("is-open");
+    toggle.setAttribute("aria-expanded", "false");
+  };
+  links.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeNav));
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !links.classList.contains("is-open")) return;
+    closeNav();
+    toggle.focus();
+  });
 
   // ---- Sombra del nav al hacer scroll ----
   const nav = document.getElementById("nav");

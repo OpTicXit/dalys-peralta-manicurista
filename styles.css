@@ -1,7 +1,8 @@
 /* ================= Variables ================= */
 :root {
-  --rose: #b48a4f;
-  --rose-dark: #94703b;
+  /* Dorado del modo claro: lo bastante oscuro para leerse (contraste 4.5 o más) */
+  --rose: #8a6633;
+  --rose-dark: #76562a;
   --wine: #5e4424;
   --blush: #f6ece0;
   --cream: #fdf9f4;
@@ -68,8 +69,8 @@
 }
 /* Modo claro con acento rosado */
 [data-theme="light"][data-accent="pink"] {
-  --rose: #c2477f;
-  --rose-dark: #a8336a;
+  --rose: #b03a70;
+  --rose-dark: #98295d;
   --wine: #7a2350;
   --blush: #fbe6ef;
   --line: #f1d3e0;
@@ -648,7 +649,7 @@ p { margin: 0 0 1em; }
 .reviews__empty-stars { font-size: 2rem; letter-spacing: 0.15em; color: var(--rose); }
 .reviews__empty h3 { margin: 0.3rem 0 0; color: var(--ink); font-size: clamp(1.6rem, 3vw, 2.1rem); }
 .reviews__empty p { margin: 0 0 0.8rem; max-width: 34em; }
-.reviews__empty small { font-size: 0.8rem; opacity: 0.8; }
+.reviews__empty small { font-size: 0.8rem; }
 
 /* Sin opiniones: invitación centrada a lo ancho */
 .reviews.is-empty { grid-template-columns: 1fr; }
@@ -1385,3 +1386,8 @@ body { counter-reset: pasillo; }
   background: var(--paper); color: var(--paper-ink); border: 1.5px solid var(--rose); font-weight: 500; font-size: 0.92rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
+
+[data-theme="light"] .hero__seal { color: #fff; }
+.saltar { position: fixed; left: 1rem; top: -4rem; z-index: 200; padding: 0.7em 1.2em; border-radius: 0 0 12px 12px; background: var(--paper); color: var(--paper-ink); font-weight: 500; }
+.saltar:focus { top: 0; }
+[data-theme="light"] .eyebrow { color: var(--rose-dark); }

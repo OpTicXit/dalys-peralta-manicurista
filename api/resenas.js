@@ -1,4 +1,4 @@
-import { readReviews, writeReviews, storageMode } from "./_lib/store.js";
+import { readReviews, updateReviews, storageMode, blobProblem } from "./_lib/store.js";
 import { hasPassword, isAuthorized, unauthorized } from "./_lib/auth.js";
 import { str, stars } from "./_lib/sanitize.js";
 
@@ -72,16 +72,15 @@ export async function POST(request) {
   }
 
   try {
-    const list = await readReviews();
     const same = (t) => t.toLowerCase().replace(/\W+/g, "");
-    if (list.some((r) => same(r.texto) === same(review.texto))) {
-      return Response.json({ error: "Esta opinión ya está publicada" }, { status: 409 });
-    }
-    if (list.length >= MAX_REVIEWS) {
-      return Response.json({ error: "Ahora mismo no se pueden recibir más opiniones" }, { status: 429 });
-    }
-    list.push(review);
-    await writeReviews(list);
+    let refused = null;
+    await updateReviews((list) => {
+      refused = null;
+      if (list.some((r) => same(r.texto) === same(review.texto))) refused = ["Esta opinión ya está publicada", 409];
+      else if (list.length >= MAX_REVIEWS) refused = ["Ahora mismo no se pueden recibir más opiniones", 429];
+      return refused ? null : [...list, review];
+    });
+    if (refused) return Response.json({ error: refused[0] }, { status: refused[1] });
     if (!admin && ip) {
       if (lastByIp.size > 5_000) lastByIp.clear();
       lastByIp.set(ip, Date.now());
@@ -89,20 +88,19 @@ export async function POST(request) {
     return Response.json({ ok: true, review: publicView(review) });
   } catch (err) {
     console.error(err);
-    return Response.json({ error: "No se pudo publicar la opinión. Intenta de nuevo." }, { status: 500 });
+    return Response.json({ error: err.userMessage || "No se pudo publicar la opinión. Intenta de nuevo." }, { status: 500 });
   }
 }
 
 // DELETE /api/resenas?id=… → Dalys borra una reseña (spam, ofensiva, etc.)
 export async function DELETE(request) {
-  if (!isAuthorized(request)) return unauthorized();
+  if (!isAuthorized(request)) return unauthorized(request);
   const id = new URL(request.url).searchParams.get("id");
   try {
-    const list = await readReviews();
-    await writeReviews(list.filter((r) => r.id !== id));
+    await updateReviews((list) => list.filter((r) => r.id !== id));
     return Response.json({ ok: true });
   } catch (err) {
     console.error(err);
-    return Response.json({ error: "No se pudo borrar la opinión" }, { status: 500 });
+    return Response.json({ error: err.userMessage || (await blobProblem(err)) || "No se pudo borrar la opinión" }, { status: 500 });
   }
 }

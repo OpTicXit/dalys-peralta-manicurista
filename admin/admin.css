@@ -1,6 +1,6 @@
 :root {
-  --gold: #b48a4f;
-  --gold-dark: #94703b;
+  --gold: #8a6633;
+  --gold-dark: #76562a;
   --wine: #5e4424;
   --blush: #f6ece0;
   --cream: #fdf9f4;
@@ -123,3 +123,5 @@ input, textarea, button { font: inherit; }
 .red input { min-width: 0; width: 100%; }
 .red input[aria-invalid="true"] { border-color: var(--danger); }
 .red small { grid-column: 3; }
+
+.topbar h1 { margin: 0; font: 500 1rem "Poppins", system-ui, sans-serif; }

@@ -2,12 +2,15 @@
   "name": "dalys-peralta-manicurista",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build:3d": "esbuild src/gondola.js --bundle --format=esm --minify --target=es2020 --legal-comments=none --outfile=assets/js/gondola.js"
   },
   "dependencies": {
-    "@vercel/blob": "^2.9.0"
+    "@vercel/blob": "^3.0.1"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

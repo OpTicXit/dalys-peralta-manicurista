@@ -1,4 +1,4 @@
-import { hasPassword, isKnownDevice, deviceCookie, forgetCookie, unauthorized } from "./_lib/auth.js";
+import { hasPassword, isKnownDevice, deviceCookie, forgetCookie, unauthorized, weakPassword } from "./_lib/auth.js";
 import { storageMode, MISSING_STORAGE_MSG } from "./_lib/store.js";
 
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -6,14 +6,14 @@ const NO_STORE = { "Cache-Control": "no-store" };
 function welcome(headers = {}) {
   const storage = storageMode();
   return Response.json(
-    { ok: true, storage, warning: storage === "missing" ? MISSING_STORAGE_MSG : "" },
+    { ok: true, storage, warning: storage === "missing" ? MISSING_STORAGE_MSG : weakPassword() },
     { headers: { ...NO_STORE, ...headers } }
   );
 }
 
 // POST /api/login → 200 si la contraseña es correcta. Con ?recordar=1 deja la llave en el equipo.
 export async function POST(request) {
-  if (!hasPassword(request)) return unauthorized();
+  if (!hasPassword(request)) return unauthorized(request);
   const remember = new URL(request.url).searchParams.get("recordar") === "1";
   return welcome(remember ? { "Set-Cookie": deviceCookie() } : {});
 }

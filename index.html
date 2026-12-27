@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dalys Peralta · Manicurista</title>
+  <title>Dalys Peralta · Manicurista | Manicure, pedicure y polygel</title>
   <meta name="description" content="Dalys Peralta, manicurista. Belleza en tus manos y pies: manicure, pedicure, semipermanente, polygel, builder gel y base rubber. Agenda tu cita por WhatsApp." />
   <meta property="og:title" content="Dalys Peralta · Manicurista" />
   <meta property="og:description" content="Belleza en tus manos y pies. Agenda tu cita por WhatsApp." />
@@ -18,15 +18,9 @@
   <meta name="twitter:card" content="summary" />
   <link rel="canonical" href="https://dalys-peralta-manicurista.vercel.app/" />
   <meta name="theme-color" content="#0c0907" />
-  <script>
-    // Aplica el tema antes de pintar la página (evita un destello claro).
-    (function () {
-      var t = localStorage.getItem("tema") === "light" ? "light" : "dark";
-      var a = localStorage.getItem("acento") === "pink" ? "pink" : "gold";
-      document.documentElement.setAttribute("data-theme", t);
-      document.documentElement.setAttribute("data-accent", a);
-    })();
-  </script>
+  <script src="assets/js/inicio.js"></script>
+  <!-- Datos del negocio para Google; script.js les agrega la dirección y las redes del panel -->
+  <script type="application/ld+json" id="datosNegocio">{"@context": "https://schema.org", "@type": "NailSalon", "@id": "https://dalys-peralta-manicurista.vercel.app/#negocio", "name": "Dalys Peralta · Manicurista", "url": "https://dalys-peralta-manicurista.vercel.app/", "image": "https://dalys-peralta-manicurista.vercel.app/assets/logo.jpg", "logo": "https://dalys-peralta-manicurista.vercel.app/assets/logo.jpg", "description": "Dalys Peralta, manicurista. Belleza en tus manos y pies: manicure, pedicure, semipermanente, polygel, builder gel y base rubber. Agenda tu cita por WhatsApp.", "telephone": "+573052342989", "address": {"@type": "PostalAddress", "addressCountry": "CO"}, "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Manicure"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Pedicure"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Semipermanente"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Polygel"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Builder gel"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Base rubber"}}]}</script>
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -35,6 +29,7 @@
   <script src="temas.js"></script>
 </head>
 <body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
 
   <!-- Ondas de seda de fondo (estilo oscuro) -->
   <div class="silk" aria-hidden="true">
@@ -100,6 +95,7 @@
     </div>
   </header>
 
+  <main id="contenido">
   <!-- ============ HERO ============ -->
   <section class="hero" id="inicio">
     <div class="container hero__inner">
@@ -149,7 +145,7 @@
     </div>
   </section>
 
-  <script>window.dpTemas && dpTemas.decorar();</script>
+  <script src="assets/js/decorar.js"></script>
 
   <!-- ============ SOBRE MÍ ============ -->
   <section class="section about" id="sobre-mi">
@@ -464,6 +460,8 @@
     </div>
   </section>
 
+  </main>
+
   <footer class="footer">
     <div class="container footer__inner">
       <p>© <span id="year"></span> <span data-brand>Dalys Peralta</span>. Todos los derechos reservados.</p>
@@ -475,9 +473,11 @@
   </footer>
 
   <!-- Botón flotante de WhatsApp -->
+  <aside aria-label="Contacto rápido">
   <a href="#" class="wa-float" data-wa="Hola Dalys! Quiero más información 💅" data-wa-menu aria-label="Escribir por WhatsApp">
     <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
   </a>
+  </aside>
 
   <!-- Ícono de WhatsApp -->
   <svg width="0" height="0" style="position:absolute">

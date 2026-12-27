@@ -15,7 +15,7 @@ export async function GET() {
 
 // PUT /api/content → guarda el contenido (requiere contraseña)
 export async function PUT(request) {
-  if (!isAuthorized(request)) return unauthorized();
+  if (!isAuthorized(request)) return unauthorized(request);
   let body;
   try {
     const text = await request.text();

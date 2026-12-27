@@ -168,3 +168,13 @@ En `/admin` la dueña puede marcar **Recordar este equipo**. Ese celular o PC en
 (se renueva con cada uso) y ve un botón "✏️ Editar" en la página. Nadie más lo ve.
 El equipo guarda una llave firmada, no la contraseña. "Salir" olvida ese equipo; cambiar `ADMIN_PASSWORD` en Vercel
 (y volver a desplegar) los olvida todos.
+
+## Seguridad y calidad
+
+- `vercel.json`: cabeceras de seguridad. La política solo permite código de este mismo sitio, así que los scripts van en
+  archivos, nunca dentro del HTML. El servidor local (`scripts/dev.mjs`) aplica las mismas cabeceras.
+- Contraseña: 6 fallos desde una conexión la bloquean 15 minutos (en la memoria de cada servidor de Vercel).
+  El panel avisa si es débil.
+- Reseñas: se guardan comprobando la versión (`updateReviews`), para no perder ninguna si llegan varias a la vez.
+- Google: `robots.txt`, `sitemap.xml` y los datos del negocio en `index.html`. Si cambia el dominio, hay que actualizarlo ahí.
+- Requiere Node 22 o más.
