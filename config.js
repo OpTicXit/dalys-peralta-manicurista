@@ -14,11 +14,8 @@ window.SITE_CONFIG = {
   // Tu nombre (sección "Sobre mí")
   owner: "Dalys Peralta",
 
-  // Foto de Dalys para "Sobre mí", ej. "assets/dalys.jpg" (vacío = sin foto)
-  fotoPerfil: "",
-
-  // Usuario de Instagram sin @ (deja "" para ocultar los enlaces)
-  instagram: "",
+  // Redes sociales: usuario o enlace de cada una (ver la lista en redes.js). Ejemplo: { instagram: "usuario", tiktok: "usuario" }
+  redes: {},
 
   // Dirección / zona y horario
   address: "",   // vacío = no se muestra

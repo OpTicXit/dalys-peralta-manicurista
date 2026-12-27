@@ -1,3 +1,5 @@
+import "../../redes.js";
+
 /** Deja pasar solo los campos esperados, con límites de tamaño. */
 export const str = (v, max = 300) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
@@ -24,8 +26,7 @@ export function sanitizeContent(input) {
   return {
     address: str(c.address, 200),
     hours: str(c.hours, 200),
-    instagram: str(c.instagram, 60).replace(/^@/, "").replace(/[^\w.]/g, ""),
-    fotoPerfil: photo(c.fotoPerfil),
+    redes: Object.fromEntries(REDES.map((r) => [r.id, limpiarRed(r, c.redes?.[r.id])]).filter(([, v]) => v)),
     disenos: list(c.disenos, 40, (d) => ({
       nombre: str(d?.nombre, 80),
       foto: photo(d?.foto),
@@ -54,7 +55,6 @@ export function sanitizeContent(input) {
 export function photosIn(content) {
   if (!content) return [];
   return [
-    content.fotoPerfil,
     ...(content.disenos || []).map((d) => d.foto),
     ...(content.galeria || []).map((g) => g.foto),
   ].filter(Boolean);

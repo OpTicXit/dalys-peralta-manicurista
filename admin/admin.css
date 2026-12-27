@@ -115,3 +115,11 @@ input, textarea, button { font: inherit; }
   .row { grid-template-columns: 1fr; }
   .savebar { justify-content: space-between; }
 }
+
+/* Redes sociales */
+.redes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: .8rem 1.2rem; }
+.red { display: grid; grid-template-columns: 22px 92px minmax(0, 1fr); align-items: center; gap: .3rem .6rem; font-size: .9rem; }
+.red svg { width: 20px; height: 20px; fill: var(--gold-dark); }
+.red input { min-width: 0; width: 100%; }
+.red input[aria-invalid="true"] { border-color: var(--danger); }
+.red small { grid-column: 3; }

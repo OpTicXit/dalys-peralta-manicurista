@@ -104,21 +104,10 @@
             <span>Horario</span>
             <input type="text" id="hours" />
           </label>
-          <label class="field">
-            <span>Instagram (sin @)</span>
-            <input type="text" id="instagram" placeholder="Vacío = no se muestra" />
-          </label>
           <div class="field">
-            <span>Tu foto para "Sobre mí" (opcional)</span>
-            <div class="photo-row">
-              <div class="thumb" id="profileThumb"></div>
-              <div class="photo-row__btns">
-                <label class="btn btn--outline btn--small">
-                  <input type="file" id="profileInput" accept="image/*" hidden /> Subir foto
-                </label>
-                <button class="btn btn--ghost btn--small" id="profileRemove" type="button">Quitar</button>
-              </div>
-            </div>
+            <span>Tus redes sociales</span>
+            <p class="hint">Escribe tu usuario o pega el enlace de tu perfil. Las que dejes vacías no salen en la página.</p>
+            <div class="redes" id="redes"></div>
           </div>
         </div>
       </section>
@@ -131,6 +120,7 @@
   </div>
 
   <script src="../config.js"></script>
+  <script src="../redes.js"></script>
   <script src="admin.js"></script>
 </body>
 </html>

@@ -35,7 +35,7 @@ Dalys puede editar la página desde el celular, sin tocar código, entrando a
 - **Mis trabajos**: subir todas las fotos que quiera (varias a la vez), ponerles título, ordenarlas, cambiarlas o eliminarlas. La página muestra exactamente esas.
 - **Opiniones**: ver las publicadas y **borrar** las falsas u ofensivas, agregar a mano las que le dieron
   por WhatsApp, y copiar o enviar por WhatsApp el enlace para pedir opiniones (`/#resena`).
-- **Mis datos**: dónde atiende, horario, Instagram y su foto para "Sobre mí".
+- **Mis datos**: dónde atiende, horario y redes sociales (Instagram, Facebook, TikTok, YouTube, X, Threads, Pinterest y Telegram; las vacías no se muestran).
 
 Al tocar **Guardar cambios** se publica de inmediato. Las fotos se reducen solas antes de subir.
 Lo que esté vacío no aparece en la página (en los diseños, un precio vacío se muestra como "Consultar").

@@ -380,17 +380,6 @@ p { margin: 0 0 1em; }
 /* About */
 .about { background: var(--surface); }
 .about__inner { display: grid; grid-template-columns: 1fr 1.2fr; gap: 4.5rem; align-items: center; }
-.about__photo { aspect-ratio: 1; border-radius: var(--radius); overflow: hidden; position: relative; }
-.about__photo::after {
-  content: "";
-  position: absolute;
-  inset: 18px -18px -18px 18px;
-  border: 2px solid var(--rose);
-  border-radius: var(--radius);
-  z-index: -1;
-}
-.about__photo { overflow: visible; }
-.about__photo img, .placeholder { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius); }
 .placeholder {
   display: grid;
   place-items: center;
@@ -778,7 +767,16 @@ p { margin: 0 0 1em; }
 .footer { background: #241d17; color: #cdbfae; font-size: 0.85rem; padding: 1.6rem 0; }
 .footer__inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
 .footer p { margin: 0; }
-.footer__links { display: flex; gap: 1.5rem; }
+.footer__links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.5rem; }
+.redes ul { display: flex; flex-wrap: wrap; gap: 0.15rem; margin: 0; padding: 0; list-style: none; }
+.redes a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: inherit; transition: transform 0.2s, background 0.2s; }
+.redes a:hover, .redes a:focus-visible { transform: translateY(-2px); background: rgba(255, 255, 255, 0.15); }
+.redes svg { width: 19px; height: 19px; fill: currentColor; }
+.redes--grande { margin-top: 1.6rem; }
+.redes--grande p { margin: 0 0 0.7rem; }
+.redes--grande ul { justify-content: center; gap: 0.7rem; }
+.redes--grande a { width: 48px; height: 48px; border: 1.5px solid currentColor; }
+.redes--grande svg { width: 22px; height: 22px; }
 .footer__links a:hover { color: #fff; }
 a:not([href]) { display: none; }
 
@@ -930,7 +928,6 @@ a:not([href]) { display: none; }
   .techniques__grid { grid-template-columns: repeat(3, 1fr); }
   .steps__list li::after { display: none; }
   .gallery__grid { --cols: 2; }
-  .about__photo { max-width: 420px; margin: 0 auto; width: 90%; }
 }
 
 @media (max-width: 1080px) {

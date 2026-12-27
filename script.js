@@ -10,7 +10,7 @@
       /* sin panel disponible: se usan los valores de config.js */
     }
   }
-  const EDITABLE = ["address", "hours", "instagram", "fotoPerfil", "disenos", "galeria", "galeriaPropia"];
+  const EDITABLE = ["address", "hours", "redes", "disenos", "galeria", "galeriaPropia"];
   const cfg = { ...base };
   if (saved && typeof saved === "object") EDITABLE.forEach((k) => { if (k in saved) cfg[k] = saved[k]; });
   const PALETTE = [["#f3d3cf", "#e8a0a8"], ["#fbe3e8", "#f19cb0"], ["#e9e4df", "#a99d93"], ["#fde2d4", "#e9a07f"], ["#f1dbc6", "#c9a77a"]];
@@ -278,15 +278,6 @@
     }
   } else if (gondola) {
     gondola.hidden = true;
-  }
-
-  // ---- Foto de "Sobre mí" ----
-  if (cfg.fotoPerfil) {
-    const ap = document.getElementById("aboutPhoto");
-    ap.innerHTML = `<img src="${esc(cfg.fotoPerfil)}" alt="${esc(cfg.owner || "")}">`;
-    ap.hidden = false;
-  } else {
-    document.querySelector(".about__inner").classList.add("about__inner--solo");
   }
 
   // ---- Mis trabajos (dentro del catálogo): foto y, debajo, su título ----
@@ -578,19 +569,21 @@
   fill("[data-hours]", cfg.hours);
   if (cfg.brand) document.title = `${cfg.brand} · Manicurista`;
 
-  // ---- Instagram ----
-  const ig = String(cfg.instagram || "").replace(/^@/, "");
-  document.querySelectorAll("[data-instagram]").forEach((el) => {
-    if (ig) {
-      el.href = `https://instagram.com/${ig}`;
-      el.target = "_blank";
-      el.rel = "noopener";
-    } else {
-      el.removeAttribute("href");
-    }
+  // ---- Redes sociales: solo las que estén puestas en el panel ----
+  // `instagram`: contenido guardado antes de tener todas las redes
+  const valores = saved && !saved.redes && saved.instagram ? { instagram: saved.instagram } : cfg.redes || {};
+  const redes = REDES.map((r) => ({ ...r, valor: limpiarRed(r, valores[r.id]) })).filter((r) => r.valor);
+  document.querySelectorAll("[data-redes]").forEach((el) => {
+    el.hidden = !redes.length;
+    el.querySelector("ul").innerHTML = redes
+      .map((r) => `<li><a href="${esc(enlaceRed(r, r.valor))}" target="_blank" rel="noopener" aria-label="${esc(r.nombre)}" title="${esc(r.nombre)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${r.icono}"/></svg></a></li>`)
+      .join("");
   });
-
-  if (!ig) document.querySelectorAll("[data-instagram-block]").forEach((el) => el.remove());
+  const ig = redes.find((r) => r.id === "instagram");
+  document.querySelectorAll("[data-instagram-block]").forEach((el) => {
+    if (ig) el.querySelector("a").href = enlaceRed(ig, ig.valor);
+    else el.remove();
+  });
 
   // ---- Año en el footer ----
   const year = document.getElementById("year");

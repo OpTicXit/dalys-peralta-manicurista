@@ -132,8 +132,7 @@
     state = {
       address: pick("address", ""),
       hours: pick("hours", ""),
-      instagram: pick("instagram", ""),
-      fotoPerfil: pick("fotoPerfil", ""),
+      redes: saved && !saved.redes && saved.instagram ? { instagram: saved.instagram } : { ...pick("redes", {}) },
       disenos: (pick("disenos", []) || []).map(({ nombre, foto, precio, descripcion, tecnica, duracion, incluye, color, acabado }) => ({ nombre, foto, precio, descripcion, tecnica, duracion: duracion || "", incluye: incluye || "", color: color || "", acabado: acabado || "" })),
       galeria: (pick("galeria", []) || []).map((g) => ({ foto: g.foto, titulo: g.titulo || g.diseno || "" })),
       galeriaPropia: true, // desde el primer guardado, la página muestra solo lo que haya aquí
@@ -460,33 +459,40 @@
 
   // Mis datos
   function renderData() {
-    ["address", "hours", "instagram"].forEach((k) => ($("#" + k).value = state[k] || ""));
-    $("#profileThumb").outerHTML = thumb(state.fotoPerfil).replace('class="thumb', 'id="profileThumb" class="thumb');
-    $("#profileRemove").hidden = !state.fotoPerfil;
+    ["address", "hours"].forEach((k) => ($("#" + k).value = state[k] || ""));
+    $("#redes").innerHTML = REDES.map(
+      (r) => `
+      <label class="red">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${r.icono}"/></svg>
+        <span>${r.nombre}</span>
+        <input type="text" id="red-${r.id}" data-red="${r.id}" value="${esc(state.redes[r.id])}" placeholder="Usuario o enlace" autocapitalize="none" autocorrect="off" spellcheck="false" />
+        <small class="msg msg--error" hidden>Escribe solo el usuario, sin espacios, o pega un enlace de ${r.nombre}</small>
+      </label>`
+    ).join("");
   }
 
-  ["address", "hours", "instagram"].forEach((k) =>
+  ["address", "hours"].forEach((k) =>
     $("#" + k).addEventListener("input", (e) => {
       state[k] = e.target.value;
       markDirty();
     })
   );
 
-  $("#profileInput").addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    e.target.value = "";
-    if (!file) return;
-    withUpload(async () => {
-      state.fotoPerfil = await uploadPhoto(file);
-      renderData();
-    });
-  });
-
-  $("#profileRemove").addEventListener("click", () => {
-    state.fotoPerfil = "";
-    renderData();
+  $("#redes").addEventListener("input", (e) => {
+    const red = REDES.find((r) => r.id === e.target.dataset.red);
+    if (!red) return;
+    state.redes[red.id] = e.target.value;
+    checkRed(red);
     markDirty();
   });
+
+  function checkRed(red) {
+    const ok = limpiarRed(red, state.redes[red.id]) !== null;
+    const input = $(`#red-${red.id}`);
+    input.setAttribute("aria-invalid", !ok);
+    input.nextElementSibling.hidden = ok;
+    return ok;
+  }
 
   // ---------- Guardar ----------
   async function saveAll() {
@@ -497,6 +503,7 @@
     });
     state.disenos = saved.disenos;
     state.galeria = saved.galeria;
+    state.redes = { ...saved.redes };
     renderAll();
     dirty = false;
   }
@@ -504,6 +511,12 @@
   $("#save").addEventListener("click", async () => {
     const unnamed = state.disenos.some((d) => !d.nombre.trim());
     if (unnamed && !confirm("Hay diseños sin nombre y no se van a guardar. ¿Continuar?")) return;
+    const wrong = REDES.filter((r) => !checkRed(r));
+    if (wrong.length) {
+      document.querySelector('.tab[data-tab="datos"]').click();
+      $(`#red-${wrong[0].id}`).focus();
+      return setStatus(`Revisa ${wrong.map((r) => r.nombre).join(", ")}: no es un usuario ni un enlace válido`, "error");
+    }
     $("#save").disabled = true;
     setStatus("Guardando…");
     try {
