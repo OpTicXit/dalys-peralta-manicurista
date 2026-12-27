@@ -33,6 +33,18 @@ async function blob() {
   return import("@vercel/blob");
 }
 
+/** Mensaje claro para el panel según el fallo de Blob (vacío si no es uno conocido). */
+export async function blobProblem(err) {
+  if (!useBlob()) return "";
+  const { BlobAccessError, BlobStoreNotFoundError, BlobStoreSuspendedError } = await blob();
+  const text = String(err?.message || "");
+  if (/private/i.test(text)) return "El Blob es privado: en Vercel → Storage crea uno con acceso Public, conéctalo al proyecto y vuelve a desplegar.";
+  if (err instanceof BlobStoreSuspendedError) return "El Blob está suspendido: revísalo en Vercel → Storage.";
+  if (err instanceof BlobStoreNotFoundError) return "El Blob conectado ya no existe: en Vercel → Storage conecta otro y vuelve a desplegar.";
+  if (err instanceof BlobAccessError || /OIDC|credentials/i.test(text)) return "Vercel no dio permiso para usar el Blob: en Storage vuelve a conectarlo al proyecto (con Production marcado) y vuelve a desplegar.";
+  return "";
+}
+
 export const readContent = () => readJson(CONTENT_PATH);
 export const writeContent = (content) => writeJson(CONTENT_PATH, content);
 
@@ -57,12 +69,12 @@ export const writeReviews = (list) => writeJson(REVIEWS_PATH, list);
 async function readJson(name) {
   if (storageMode() === "missing") return null;
   if (useBlob()) {
-    const { head } = await blob();
+    const { head, BlobNotFoundError } = await blob();
     let info;
     try {
       info = await head(name);
     } catch (err) {
-      if (err && err.name === "BlobNotFoundError") return null;
+      if (err instanceof BlobNotFoundError) return null; // aún no se ha guardado nada
       throw err;
     }
     // El parámetro v evita recibir una copia vieja de la caché.

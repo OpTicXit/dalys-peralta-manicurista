@@ -1,4 +1,4 @@
-import { savePhoto } from "./_lib/store.js";
+import { savePhoto, blobProblem } from "./_lib/store.js";
 import { isAuthorized, unauthorized } from "./_lib/auth.js";
 
 const TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
@@ -20,6 +20,6 @@ export async function POST(request) {
     return Response.json({ url });
   } catch (err) {
     console.error(err);
-    return Response.json({ error: err.userMessage || "No se pudo subir la foto" }, { status: 500 });
+    return Response.json({ error: err.userMessage || (await blobProblem(err)) || "No se pudo subir la foto" }, { status: 500 });
   }
 }

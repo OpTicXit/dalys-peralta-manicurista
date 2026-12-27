@@ -1,4 +1,4 @@
-import { readContent, writeContent, deletePhotos, storageMode } from "./_lib/store.js";
+import { readContent, writeContent, deletePhotos, storageMode, blobProblem } from "./_lib/store.js";
 import { isAuthorized, unauthorized } from "./_lib/auth.js";
 import { sanitizeContent, photosIn } from "./_lib/sanitize.js";
 
@@ -9,7 +9,7 @@ export async function GET() {
     return Response.json(content, { headers: { "Cache-Control": "no-store", "X-Storage": storageMode() } });
   } catch (err) {
     console.error(err);
-    return Response.json({ error: "No se pudo leer el contenido" }, { status: 500 });
+    return Response.json({ error: (await blobProblem(err)) || "No se pudo leer el contenido" }, { status: 500 });
   }
 }
 
@@ -37,6 +37,6 @@ export async function PUT(request) {
     return Response.json(content);
   } catch (err) {
     console.error(err);
-    return Response.json({ error: err.userMessage || "No se pudo guardar" }, { status: 500 });
+    return Response.json({ error: err.userMessage || (await blobProblem(err)) || "No se pudo guardar" }, { status: 500 });
   }
 }
