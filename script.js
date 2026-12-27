@@ -10,7 +10,7 @@
       /* sin panel disponible: se usan los valores de config.js */
     }
   }
-  const EDITABLE = ["address", "hours", "instagram", "fotoPerfil", "disenos", "galeria"];
+  const EDITABLE = ["address", "hours", "instagram", "fotoPerfil", "disenos", "galeria", "galeriaPropia"];
   const cfg = { ...base };
   if (saved && typeof saved === "object") EDITABLE.forEach((k) => { if (k in saved) cfg[k] = saved[k]; });
   const PALETTE = [["#f3d3cf", "#e8a0a8"], ["#fbe3e8", "#f19cb0"], ["#e9e4df", "#a99d93"], ["#fde2d4", "#e9a07f"], ["#f1dbc6", "#c9a77a"]];
@@ -78,12 +78,12 @@
   const colorOf = (d, i) => d.color || (d.colores && d.colores[1]) || PALETTE[i % PALETTE.length][1];
 
   // ---- Fichas de producto (diseños) ----
-  // Mis trabajos: las fotos que Dalys sube; mientras no haya, las fotos de sus diseños (también son trabajos suyos)
+  // Mis trabajos: exactamente lo que está en el panel (galeriaPropia). Mientras nadie lo haya guardado
+  // desde allí, se muestran las fotos de los diseños, que también son trabajos de Dalys.
   const uploaded = (cfg.galeria || []).filter((g) => g && g.foto);
-  const gal = uploaded.length
+  const gal = uploaded.length || cfg.galeriaPropia
     ? uploaded
-    : (cfg.disenos || []).filter((d) => d.nombre && d.foto).map((d) => ({ foto: d.foto, titulo: "", diseno: d.nombre }));
-  const worksOf = (name) => (uploaded.length ? gal.filter((g) => g.diseno === name).length : 0);
+    : (cfg.disenos || []).filter((d) => d.nombre && d.foto).map((d) => ({ foto: d.foto, titulo: d.nombre }));
   const grid = document.getElementById("designsGrid");
   const products = (cfg.disenos || []).filter((d) => d.nombre).map((d, i) => ({
     ...d,
@@ -123,7 +123,6 @@
           <div class="product__actions">
             <button type="button" class="btn" data-add="${i}">🛒 Agregar a la canasta</button>
             <a href="#" class="btn btn--ghost btn--small" data-wa="${esc(msg)}">Agendar solo este</a>
-            ${worksOf(d.nombre) ? `<a href="#galeria" class="card__works" data-filter="${esc(d.nombre)}">Ver ${worksOf(d.nombre)} ${worksOf(d.nombre) === 1 ? "trabajo" : "trabajos"} →</a>` : ""}
           </div>
         </div>
       </article>`);
@@ -290,45 +289,20 @@
     document.querySelector(".about__inner").classList.add("about__inner--solo");
   }
 
-  // ---- Mis trabajos (dentro del catálogo), con filtro por diseño ----
+  // ---- Mis trabajos (dentro del catálogo): foto y, debajo, su título ----
   const gg = document.getElementById("galleryGrid");
-  const chips = document.getElementById("worksFilter");
-  const filters = ["Todos", ...(cfg.disenos || []).map((d) => d.nombre).filter((n) => gal.some((g) => g.diseno === n))];
-  if (gal.length && filters.length > 2) {
-    chips.innerHTML = filters
-      .map((f, i) => `<button type="button" class="chip${i ? "" : " is-active"}" role="tab" aria-selected="${!i}" data-filter="${esc(f)}">${esc(f)}</button>`)
-      .join("");
-  }
-  const renderWorks = (filter = "Todos") => {
-    const items = filter === "Todos" ? gal : gal.filter((g) => g.diseno === filter);
-    gg.innerHTML = items
-      .map(
-        (g) => `
+  gg.innerHTML = gal
+    .map((g) => {
+      const titulo = g.titulo || g.diseno || ""; // `diseno`: fotos guardadas con el panel anterior
+      return `
         <figure class="gallery__item">
-          <img src="${esc(g.foto)}" alt="${esc(g.titulo || g.diseno || "Trabajo de uñas")}" loading="lazy">
-          ${g.titulo || g.diseno ? `<figcaption>${esc(g.titulo || g.diseno)}</figcaption>` : ""}
-          <a href="#" class="gallery__want" data-wa="${esc(`Hola Dalys! Quiero un diseño como este${g.titulo ? `: ${g.titulo}` : g.diseno ? ` (${g.diseno})` : ""} 💅`)}">Lo quiero</a>
-        </figure>`
-      )
-      .join("");
-    gg.hidden = !items.length;
-    document.getElementById("worksEmpty").hidden = !!items.length;
-    chips.querySelectorAll(".chip").forEach((c) => {
-      const on = c.dataset.filter === filter;
-      c.classList.toggle("is-active", on);
-      c.setAttribute("aria-selected", on);
-    });
-    linkWhatsApp(gg);
-  };
-  document.addEventListener("click", (e) => {
-    const f = e.target.closest("[data-filter]");
-    if (!f) return;
-    renderWorks(f.dataset.filter);
-    if (f.classList.contains("card__works")) {
-      e.preventDefault();
-      document.getElementById("galeria").scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  });
+          <div class="gallery__photo"><img src="${esc(g.foto)}" alt="${esc(titulo || "Trabajo de uñas")}" loading="lazy"></div>
+          ${titulo ? `<figcaption>${esc(titulo)}</figcaption>` : ""}
+        </figure>`;
+    })
+    .join("");
+  gg.hidden = !gal.length;
+  document.getElementById("worksEmpty").hidden = !!gal.length;
 
   // ---- Ver foto en grande ----
   const lb = document.createElement("div");
@@ -576,7 +550,6 @@
 
   // ---- Enlaces de WhatsApp con mensaje pre-escrito ----
   linkWhatsApp(document);
-  renderWorks();
 
   // ---- Textos configurables ----
   const fill = (selector, value) => {

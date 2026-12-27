@@ -50,11 +50,12 @@
 
       <!-- Mis trabajos -->
       <section class="panel" data-panel="galeria" hidden>
-        <p class="hint">Sube aquí las fotos de tus trabajos (puedes elegir varias a la vez). Salen en la página dentro del catálogo, debajo de los diseños. Elige a qué diseño pertenece cada foto: así las clientas pueden filtrar y en la tarjeta del diseño aparece "Ver trabajos". El título es opcional.</p>
+        <p class="hint">Aquí controlas la parte "Mis trabajos" de tu página: sale cada foto con su título debajo, en este mismo orden. Puedes subir varias a la vez, escribir el título, moverlas con las flechas, cambiarlas (📷) o eliminarlas (🗑). Al terminar, toca <strong>Guardar</strong>.</p>
         <label class="dropzone">
           <input type="file" id="galleryInput" accept="image/*" multiple hidden />
           <span>📷 Toca para subir fotos</span>
         </label>
+        <p class="hint" id="galleryCount"></p>
         <div id="galleryList" class="gallery"></div>
       </section>
 

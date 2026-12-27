@@ -37,10 +37,12 @@ http.createServer(async (req, res) => {
 
     // ---- Archivos estáticos ----
     let rel = decodeURIComponent(url.pathname);
-    if (rel.startsWith("/local-store/")) rel = "/.local-store/" + rel.slice("/local-store/".length);
     if (rel.endsWith("/")) rel += "index.html";
-    const file = path.join(ROOT, rel);
-    if (!file.startsWith(ROOT) || /node_modules|\/api\//.test(rel)) return send(res, 404, "Not found");
+    // Las fotos subidas se leen de la misma carpeta donde las guarda api/_lib/store.js
+    const local = rel.startsWith("/local-store/");
+    const base = local ? path.resolve(process.env.LOCAL_STORE_DIR || ".local-store") : ROOT;
+    const file = path.join(base, local ? rel.slice("/local-store/".length) : rel);
+    if (!file.startsWith(base) || /node_modules|\/api\//.test(rel)) return send(res, 404, "Not found");
     const data = await fs.readFile(file);
     res.writeHead(200, { "Content-Type": MIME[path.extname(file)] || "application/octet-stream" });
     res.end(data);

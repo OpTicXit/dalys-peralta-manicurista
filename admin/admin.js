@@ -115,10 +115,15 @@
       instagram: pick("instagram", ""),
       fotoPerfil: pick("fotoPerfil", ""),
       disenos: (pick("disenos", []) || []).map(({ nombre, foto, precio, descripcion, tecnica, duracion, incluye, color, acabado }) => ({ nombre, foto, precio, descripcion, tecnica, duracion: duracion || "", incluye: incluye || "", color: color || "", acabado: acabado || "" })),
-      galeria: pick("galeria", []) || [],
+      galeria: (pick("galeria", []) || []).map((g) => ({ foto: g.foto, titulo: g.titulo || g.diseno || "" })),
+      galeriaPropia: true, // desde el primer guardado, la página muestra solo lo que haya aquí
       // Opiniones viejas escritas en el panel: se guardan tal cual hasta que pasen a resenas.json
       opiniones: pick("opiniones", []) || [],
     };
+    // Mientras no se haya guardado la galería, la página muestra las fotos de los diseños: se cargan para poder editarlas
+    if (!state.galeria.length && !pick("galeriaPropia", false)) {
+      state.galeria = state.disenos.filter((d) => d.nombre && d.foto).map((d) => ({ foto: d.foto, titulo: d.nombre }));
+    }
     reviews = [];
     $("#login").hidden = true;
     $("#app").hidden = false;
@@ -254,19 +259,20 @@
 
   // Mis trabajos
   function renderGallery() {
+    const n = state.galeria.length;
+    $("#galleryCount").textContent = n ? `${n} ${n === 1 ? "foto" : "fotos"} · la primera es la que sale de primera en la página` : "Todavía no hay fotos";
     $("#galleryList").innerHTML = state.galeria
       .map(
         (g, i) => `
       <div class="gallery__item" data-i="${i}">
         <img src="${esc(src(g.foto))}" alt="" loading="lazy" />
+        <input data-k="titulo" value="${esc(g.titulo)}" maxlength="80" placeholder="Título de la foto" aria-label="Título de la foto ${i + 1}" />
         <div class="gallery__bar">
-          <input data-k="titulo" value="${esc(g.titulo)}" placeholder="Título (opcional)" />
-          <button class="icon-btn" data-act="del" title="Eliminar">🗑</button>
+          <button class="icon-btn" type="button" data-act="up" title="Mover antes" aria-label="Mover antes" ${i === 0 ? "disabled" : ""}>←</button>
+          <button class="icon-btn" type="button" data-act="down" title="Mover después" aria-label="Mover después" ${i === n - 1 ? "disabled" : ""}>→</button>
+          <label class="icon-btn" title="Cambiar foto" aria-label="Cambiar foto"><input type="file" accept="image/*" data-act="replace" hidden />📷</label>
+          <button class="icon-btn" type="button" data-act="del" title="Eliminar" aria-label="Eliminar">🗑</button>
         </div>
-        <select data-k="diseno" aria-label="Diseño">
-          <option value="">Diseño: sin elegir</option>
-          ${state.disenos.filter((d) => d.nombre).map((d) => `<option ${d.nombre === g.diseno ? "selected" : ""}>${esc(d.nombre)}</option>`).join("")}
-        </select>
       </div>`
       )
       .join("");
@@ -278,25 +284,40 @@
     files.forEach((file) =>
       withUpload(async () => {
         const url = await uploadPhoto(file);
-        state.galeria.unshift({ foto: url, titulo: "", diseno: "" });
+        state.galeria.unshift({ foto: url, titulo: "" });
         renderGallery();
       })
     );
   });
 
-  const onGalleryEdit = (e) => {
-    const item = e.target.closest(".gallery__item");
-    if (!item || !e.target.dataset.k) return;
-    state.galeria[item.dataset.i][e.target.dataset.k] = e.target.value;
+  $("#galleryList").addEventListener("input", (e) => {
+    if (e.target.dataset.k !== "titulo") return;
+    state.galeria[e.target.closest(".gallery__item").dataset.i].titulo = e.target.value;
     markDirty();
-  };
-  $("#galleryList").addEventListener("input", onGalleryEdit);
-  $("#galleryList").addEventListener("change", onGalleryEdit);
+  });
+
+  $("#galleryList").addEventListener("change", (e) => {
+    const file = e.target.dataset.act === "replace" && e.target.files[0];
+    if (!file) return;
+    const g = state.galeria[e.target.closest(".gallery__item").dataset.i];
+    withUpload(async () => {
+      g.foto = await uploadPhoto(file);
+      renderGallery();
+    });
+  });
 
   $("#galleryList").addEventListener("click", (e) => {
-    const btn = e.target.closest("button[data-act=del]");
-    if (!btn || !confirm("¿Eliminar esta foto?")) return;
-    state.galeria.splice(Number(btn.closest(".gallery__item").dataset.i), 1);
+    const btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    const i = Number(btn.closest(".gallery__item").dataset.i);
+    const arr = state.galeria;
+    if (btn.dataset.act === "del") {
+      if (!confirm(`¿Eliminar ${arr[i].titulo ? `"${arr[i].titulo}"` : "esta foto"}?`)) return;
+      arr.splice(i, 1);
+    } else {
+      const j = btn.dataset.act === "up" ? i - 1 : i + 1;
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
     renderGallery();
     markDirty();
   });

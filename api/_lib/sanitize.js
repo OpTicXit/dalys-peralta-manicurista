@@ -37,7 +37,9 @@ export function sanitizeContent(input) {
       color: /^#[0-9a-f]{6}$/i.test(d?.color || "") ? d.color : "",
       acabado: ["normal", "cromado", "degradado", "francesa"].includes(d?.acabado) ? d.acabado : "",
     })).filter((d) => d.nombre),
-    galeria: list(c.galeria, 300, (g) => ({ foto: photo(g?.foto), titulo: str(g?.titulo, 80), diseno: str(g?.diseno, 80) })).filter((g) => g.foto),
+    galeria: list(c.galeria, 300, (g) => ({ foto: photo(g?.foto), titulo: str(g?.titulo, 80) })).filter((g) => g.foto),
+    // true = la galería ya se maneja desde el panel: la página muestra solo esas fotos (aunque no quede ninguna)
+    galeriaPropia: c.galeriaPropia === true,
     // Opiniones escritas antes en el panel: hoy las reseñas viven en resenas.json (api/resenas.js)
     // y estas solo se usan para pasarlas allí la primera vez.
     opiniones: list(c.opiniones, 100, (o) => ({

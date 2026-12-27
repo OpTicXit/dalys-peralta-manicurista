@@ -101,7 +101,7 @@ Están en Vercel, no en el computador. Si quieres una copia propia de vez en cua
   Se genera con `marketing/video/render.mjs` (ver `marketing/video/GUION.md`).
 - Conseguir las primeras opiniones reales: mandar el enlace `/#resena` por WhatsApp a clientas
   recientes (botón en el panel → Opiniones).
-- Subir fotos de trabajos en el panel → Mis trabajos, eligiendo el diseño de cada una.
+- Subir fotos de trabajos en el panel → Mis trabajos, con su título.
 - Revisar en el computador que la lista "¿Qué te hiciste?" del formulario se lea bien en modo oscuro.
 
 ---
@@ -132,7 +132,8 @@ Están en Vercel, no en el computador. Si quieres una copia propia de vez en cua
   (no se cobra nada en la web).
 - **Panel**: cada diseño tiene ahora Duración, Incluye, Color del frasco y Acabado (cromado, degradado, francesa...).
 - **Inicio**: el logo grande es la imagen principal, con un tiquete detrás; también aparece en la barra de arriba.
-- **Mis trabajos**: mientras Dalys no suba fotos aparte, se muestran las fotos de sus diseños.
+- **Mis trabajos**: solo foto y título debajo. Se controla en el panel (subir, titular, ordenar, cambiar, eliminar).
+  Al principio trae las fotos de los diseños; desde el primer guardado, la página muestra exactamente lo que haya en el panel.
 
 ## Temas por fecha (`temas.js`)
 

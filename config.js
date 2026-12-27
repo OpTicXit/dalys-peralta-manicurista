@@ -70,8 +70,8 @@ window.SITE_CONFIG = {
 
   /**
    * GALERÍA ("Mis trabajos", dentro del catálogo) — fotos de trabajos reales.
-   * diseno: nombre del diseño al que pertenece (para el filtro y el "Ver trabajos" de la tarjeta).
-   * Ejemplo: { foto: "assets/trabajo-1.jpg", titulo: "Francesa con dorado", diseno: "Francesa clásica" }
+   * En la página sale cada foto con su título debajo. Vacío = se muestran las fotos de los diseños.
+   * Ejemplo: { foto: "assets/trabajo-1.jpg", titulo: "Francesa con dorado" }
    */
   galeria: [],
 

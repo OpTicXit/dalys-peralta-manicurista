@@ -13,7 +13,7 @@ y las fotos que Dalys edita desde su panel privado (`/admin`).
 - **Sobre mí**: presentación de la profesional
 - **Catálogo** (diseños, precios y mis trabajos en una sola sección):
   - una tarjeta por diseño con foto → precio → descripción + técnica → "Agendar" (WhatsApp) y "Ver trabajos"
-  - debajo, **Mis trabajos**: las fotos que Dalys sube, con filtro por diseño y botón "Lo quiero" en cada foto
+  - debajo, **Mis trabajos**: las fotos que se ponen en el panel, cada una con su título debajo
     (mientras no haya fotos se ve un aviso con botón para pedirlas por WhatsApp)
 - **Técnicas**: tradicional, semipermanente, polygel, builder gel y base rubber
 - **Cómo agendar**: los 4 pasos
@@ -32,7 +32,7 @@ Dalys puede editar la página desde el celular, sin tocar código, entrando a
 `https://<tu-dominio>/admin/` con su contraseña:
 
 - **Diseños y precios**: foto, nombre, precio, descripción y técnica de cada diseño; agregar, quitar y ordenar.
-- **Mis trabajos**: subir todas las fotos que quiera (varias a la vez), ponerles título y elegir a qué diseño pertenecen.
+- **Mis trabajos**: subir todas las fotos que quiera (varias a la vez), ponerles título, ordenarlas, cambiarlas o eliminarlas. La página muestra exactamente esas.
 - **Opiniones**: ver las publicadas y **borrar** las falsas u ofensivas, agregar a mano las que le dieron
   por WhatsApp, y copiar o enviar por WhatsApp el enlace para pedir opiniones (`/#resena`).
 - **Mis datos**: dónde atiende, horario, Instagram y su foto para "Sobre mí".
