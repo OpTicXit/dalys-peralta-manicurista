@@ -1391,3 +1391,13 @@ body { counter-reset: pasillo; }
 .saltar { position: fixed; left: 1rem; top: -4rem; z-index: 200; padding: 0.7em 1.2em; border-radius: 0 0 12px 12px; background: var(--paper); color: var(--paper-ink); font-weight: 500; }
 .saltar:focus { top: 0; }
 [data-theme="light"] .eyebrow { color: var(--rose-dark); }
+
+/* Tarjetas de una misma fila: cada parte (nombre, descripción, tabla, precio, botones) empieza y termina a la misma altura */
+@supports (grid-template-rows: subgrid) {
+  .product { display: grid; grid-row: span 7; grid-template-rows: subgrid; row-gap: 0; }
+  .product__ticket { display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 0.7rem; }
+  /* El marco va en la caja y no en la tabla, para que pueda estirarse con el título incluido */
+  .nutri-box { border: 2px solid var(--paper-ink); }
+  .nutri-box .nutri, .nutri-box caption { border: 0; }
+  .product__buy { margin-top: 0; }
+}

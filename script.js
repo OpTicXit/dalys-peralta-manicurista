@@ -106,8 +106,8 @@
         <div class="product__ticket ticket">
           <p class="product__aisle">ART. ${String(i + 1).padStart(3, "0")} · UÑAS</p>
           <h3>${esc(d.nombre)}</h3>
-          ${d.descripcion ? `<p class="product__desc">${esc(d.descripcion)}</p>` : ""}
-          <table class="nutri">
+          <p class="product__desc">${esc(d.descripcion)}</p>
+          <div class="nutri-box"><table class="nutri">
             <caption>Información de belleza</caption>
             <tbody>
               ${row("Técnica", d.tecnica)}
@@ -115,7 +115,7 @@
               ${row("Incluye", d.incluye)}
               <tr><th scope="row">Ingredientes</th><td>${INGREDIENTES}</td></tr>
             </tbody>
-          </table>
+          </table></div>
           <div class="product__buy">
             <p class="product__price">${d.precio ? esc(d.precio)
               : `<a href="#" class="price-ask" data-wa="${esc(`Hola Dalys! ¿Cuánto cuesta el diseño ${d.nombre}? 💅`)}">Precio: consultar</a>`}</p>
