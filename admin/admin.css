@@ -29,12 +29,16 @@ input, textarea, button { font: inherit; }
 .link { background: none; border: 0; color: var(--gold-dark); font-weight: 500; cursor: pointer; text-decoration: none; padding: 0; }
 
 /* Login */
-.login { min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; }
-.login__box { width: min(380px, 100%); background: #fff; padding: 2rem; border-radius: 20px; box-shadow: 0 10px 40px rgba(94,68,36,.12); text-align: center; display: grid; gap: .9rem; }
+.login { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 1.5rem; }
+.login__box { width: min(380px, 100%); background: #fff; padding: 2rem; border-radius: 20px; box-shadow: 0 10px 40px rgba(94,68,36,.12); text-align: center; display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; }
 .login__logo { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin: 0 auto; }
 .login__box h1 { margin: 0; font-size: 1.8rem; }
 .login__box p { margin: 0; color: var(--muted); font-size: .9rem; }
-.login__box input { padding: .8em 1em; border: 1px solid var(--line); border-radius: 10px; }
+.login__box input { min-width: 0; padding: .8em 1em; border: 1px solid var(--line); border-radius: 10px; }
+
+.login__box .remember { display: flex; align-items: center; gap: .7rem; text-align: left; font-size: .92rem; cursor: pointer; }
+.login__box .remember input { width: 20px; height: 20px; flex: none; padding: 0; accent-color: var(--gold); }
+.remember small { display: block; color: var(--muted); font-size: .78rem; }
 
 /* App */
 .topbar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .9rem 1.2rem; background: #fff; border-bottom: 1px solid var(--line); font-size: .95rem; }

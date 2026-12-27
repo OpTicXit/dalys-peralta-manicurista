@@ -1,14 +1,45 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, scryptSync, timingSafeEqual } from "node:crypto";
 
 const digest = (s) => createHash("sha256").update(String(s)).digest();
+const same = (a, b) => timingSafeEqual(digest(a), digest(b));
 
 /** true si la petición trae la contraseña correcta en el encabezado x-admin-password. */
-export function isAuthorized(request) {
+export function hasPassword(request) {
   const expected = process.env.ADMIN_PASSWORD;
   if (!expected) return false; // sin contraseña configurada, nadie puede editar
-  const given = request.headers.get("x-admin-password") || "";
-  return timingSafeEqual(digest(given), digest(expected));
+  return same(request.headers.get("x-admin-password") || "", expected);
 }
+
+// ---------- "Recordar este equipo" ----------
+// El equipo guarda una llave firmada (nunca la contraseña) en una cookie que el código de la página no puede leer.
+// La firma sale de ADMIN_PASSWORD: al cambiar la contraseña, todas las llaves dejan de servir.
+const COOKIE = "__Host-dp-equipo";
+const DAYS = 180;
+let cached = { password: null, key: null };
+
+function sign(expires) {
+  const password = process.env.ADMIN_PASSWORD;
+  if (cached.password !== password) cached = { password, key: scryptSync(password, "dp-equipo-v1", 32) };
+  return createHmac("sha256", cached.key).update(String(expires)).digest("base64url");
+}
+
+const cookie = (value, maxAge) => `${COOKIE}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Strict`;
+export const forgetCookie = () => cookie("", 0);
+export function deviceCookie() {
+  const expires = Date.now() + DAYS * 86_400_000;
+  return cookie(`${expires}.${sign(expires)}`, DAYS * 86_400);
+}
+
+/** true si la petición viene de un equipo recordado y su llave sigue vigente. */
+export function isKnownDevice(request) {
+  if (!process.env.ADMIN_PASSWORD) return false;
+  const found = (request.headers.get("cookie") || "").split(/;\s*/).find((c) => c.startsWith(COOKIE + "="));
+  const [, expires, signature] = found?.slice(COOKIE.length + 1).match(/^(\d{1,15})\.([\w-]+)$/) || [];
+  return Boolean(signature) && Number(expires) > Date.now() && same(signature, sign(expires));
+}
+
+/** Puede editar: trae la contraseña o es un equipo recordado. */
+export const isAuthorized = (request) => hasPassword(request) || isKnownDevice(request);
 
 export async function unauthorized() {
   // Pequeña espera para frenar intentos repetidos de adivinar la contraseña.

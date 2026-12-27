@@ -161,3 +161,10 @@ No hay que activar ni quitar nada.
 Cada tema tiene además su propio fondo (cielo, astro y paisaje: pinos nevados, ciudad con fuegos artificiales, desierto,
 flores, montañas, palmas de cera, castillo, playa...) en modo oscuro y claro, y sus figuras caen por toda la página.
 Fuera de las celebraciones vuelve el fondo de ondas doradas. Los dibujos están en `PAISAJES` y `CIELOS` de `temas.js`.
+
+## Equipos recordados
+
+En `/admin` la dueña puede marcar **Recordar este equipo**. Ese celular o PC entra sin contraseña durante 180 días
+(se renueva con cada uso) y ve un botón "✏️ Editar" en la página. Nadie más lo ve.
+El equipo guarda una llave firmada, no la contraseña. "Salir" olvida ese equipo; cambiar `ADMIN_PASSWORD` en Vercel
+(y volver a desplegar) los olvida todos.

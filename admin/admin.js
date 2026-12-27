@@ -2,6 +2,7 @@
   const $ = (s) => document.querySelector(s);
   const base = window.SITE_CONFIG || {};
   const KEY = "dp-admin-pass";
+  const DEVICE = "dp-equipo"; // solo avisa a la página que muestre "Editar"; la llave va en una cookie protegida
   let password = sessionStorage.getItem(KEY) || "";
   let state = null;
   let dirty = false;
@@ -26,7 +27,7 @@
   async function api(path, options = {}) {
     const res = await fetch(path, {
       ...options,
-      headers: { "x-admin-password": password, ...(options.headers || {}) },
+      headers: { "x-panel": "1", "x-admin-password": password, ...(options.headers || {}) },
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -75,9 +76,10 @@
   }
 
   // ---------- Ingreso ----------
-  async function tryLogin(pass) {
+  async function tryLogin(pass, remember = false) {
     password = pass;
-    const info = await api("/api/login", { method: "POST" });
+    const info = await api("/api/login" + (remember ? "?recordar=1" : ""), { method: "POST" });
+    if (remember) localStorage.setItem(DEVICE, "1");
     storageWarning = info.warning || "";
     sessionStorage.setItem(KEY, pass);
   }
@@ -88,7 +90,7 @@
     btn.disabled = true;
     $("#loginError").hidden = true;
     try {
-      await tryLogin($("#password").value);
+      await tryLogin($("#password").value, $("#remember").checked);
       await start();
     } catch (err) {
       $("#loginError").textContent = err.message;
@@ -98,8 +100,17 @@
     }
   });
 
-  $("#logout").addEventListener("click", () => {
+  $("#logout").addEventListener("click", async () => {
     if (dirty && !confirm("Tienes cambios sin guardar. ¿Salir de todas formas?")) return;
+    if (localStorage.getItem(DEVICE)) {
+      if (!confirm("Este equipo dejará de estar recordado y tendrás que escribir la contraseña la próxima vez. ¿Salir?")) return;
+      try {
+        await api("/api/login", { method: "DELETE" });
+      } catch (e) {
+        return setStatus("No se pudo cerrar la sesión. Revisa tu internet e intenta de nuevo.", "error");
+      }
+      localStorage.removeItem(DEVICE);
+    }
     sessionStorage.removeItem(KEY);
     dirty = false;
     location.reload();
@@ -129,6 +140,8 @@
     $("#app").hidden = false;
     renderAll();
     loadReviews();
+    const direct = document.querySelector(`.tab[data-tab="${CSS.escape(location.hash.slice(1))}"]`);
+    if (direct) direct.click(); // la página enlaza a /admin/#galeria
     if (storageWarning) setStatus("⚠️ " + storageWarning, "error");
     else setStatus(saved ? "Todo guardado" : "Aún no has guardado cambios");
   }
@@ -504,5 +517,14 @@
   // ---------- Inicio ----------
   if (password) {
     tryLogin(password).then(start).catch(() => sessionStorage.removeItem(KEY));
+  } else if (localStorage.getItem(DEVICE)) {
+    api("/api/login")
+      .then((info) => {
+        storageWarning = info.warning || "";
+        return start();
+      })
+      .catch((e) => {
+        if (e.status === 401) localStorage.removeItem(DEVICE); // llave vencida o contraseña cambiada
+      });
   }
 })();

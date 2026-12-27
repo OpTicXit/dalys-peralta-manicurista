@@ -548,6 +548,22 @@
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
 
+  // ---- Botón "Editar": solo en los equipos que la dueña marcó como recordados en el panel ----
+  // El aviso local evita consultas en los demás equipos; quien decide es el servidor.
+  if (localStorage.getItem("dp-equipo")) {
+    fetch("/api/login", { cache: "no-store" })
+      .then((res) => {
+        if (res.status === 401) localStorage.removeItem("dp-equipo");
+        if (!res.ok) return;
+        const edit = document.createElement("a");
+        edit.className = "owner-edit";
+        edit.href = "/admin/#galeria";
+        edit.textContent = "✏️ Editar";
+        document.body.append(edit);
+      })
+      .catch(() => {});
+  }
+
   // ---- Enlaces de WhatsApp con mensaje pre-escrito ----
   linkWhatsApp(document);
 

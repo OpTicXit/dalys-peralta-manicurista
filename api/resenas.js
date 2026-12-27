@@ -1,5 +1,5 @@
 import { readReviews, writeReviews, storageMode } from "./_lib/store.js";
-import { isAuthorized, unauthorized } from "./_lib/auth.js";
+import { hasPassword, isAuthorized, unauthorized } from "./_lib/auth.js";
 import { str, stars } from "./_lib/sanitize.js";
 
 const MAX_REVIEWS = 1000;
@@ -26,7 +26,9 @@ export async function GET() {
 
 // POST /api/resenas → publica una reseña al instante. Abierto a cualquiera, con filtros contra spam.
 export async function POST(request) {
-  const admin = isAuthorized(request);
+  // Solo cuenta como panel si trae la contraseña o viene del formulario del panel en un equipo recordado:
+  // el formulario público usado en ese mismo equipo pasa por los filtros de siempre.
+  const admin = hasPassword(request) || (request.headers.has("x-panel") && isAuthorized(request));
   let body;
   try {
     const text = await request.text();
