@@ -45,7 +45,7 @@ Lo que esté vacío no aparece en la página (en los diseños, un precio vacío 
 1. En [vercel.com](https://vercel.com) → **Add New → Project** → importa este repositorio
    (no hay que cambiar ninguna opción de build) → **Deploy**.
 2. En el proyecto → **Storage → Create Database → Blob** → créalo y conéctalo al proyecto.
-   Esto agrega solo la variable `BLOB_READ_WRITE_TOKEN`.
+   Elige acceso **Public**. Vercel agrega sola la variable (`BLOB_STORE_ID` o `BLOB_READ_WRITE_TOKEN`).
 3. En **Settings → Environment Variables** agrega `ADMIN_PASSWORD` con la contraseña de Dalys
    (una larga y difícil de adivinar).
 4. **Deployments → ⋯ → Redeploy** para que tome las variables.

@@ -1,13 +1,14 @@
 /**
  * Almacenamiento del contenido editable y las fotos.
- * - En Vercel (con BLOB_READ_WRITE_TOKEN): usa Vercel Blob.
+ * - En Vercel con Blob conectado (BLOB_STORE_ID o BLOB_READ_WRITE_TOKEN): usa Vercel Blob.
  * - En local (sin token): guarda en la carpeta .local-store/ para poder probar.
  */
 import { promises as fs } from "node:fs";
 import path from "node:path";
 
 const CONTENT_PATH = "content.json";
-const useBlob = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+// Según cómo se conecte, Vercel agrega BLOB_STORE_ID (se identifica con el propio proyecto) o BLOB_READ_WRITE_TOKEN.
+const useBlob = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN || (process.env.VERCEL && process.env.BLOB_STORE_ID));
 
 /** "blob" = Vercel Blob conectado · "missing" = en Vercel pero sin Blob · "local" = pruebas en el computador */
 export function storageMode() {
