@@ -27,7 +27,7 @@
   async function api(path, options = {}) {
     const res = await fetch(path, {
       ...options,
-      headers: { "x-panel": "1", "x-admin-password": password, ...(options.headers || {}) },
+      headers: { "x-panel": "1", "x-admin-password": encodeURIComponent(password), ...(options.headers || {}) },
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -86,7 +86,7 @@
 
   $("#loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const btn = e.target.querySelector("button");
+    const btn = e.target.querySelector("button[type=submit]");
     btn.disabled = true;
     $("#loginError").hidden = true;
     try {
@@ -98,6 +98,15 @@
     } finally {
       btn.disabled = false;
     }
+  });
+
+  $("#showPass").addEventListener("click", () => {
+    const input = $("#password");
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    $("#showPass").textContent = show ? "Ocultar" : "Ver";
+    $("#showPass").setAttribute("aria-pressed", show);
+    input.focus();
   });
 
   $("#logout").addEventListener("click", async () => {

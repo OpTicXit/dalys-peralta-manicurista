@@ -3,11 +3,20 @@ import { createHash, createHmac, scryptSync, timingSafeEqual } from "node:crypto
 const digest = (s) => createHash("sha256").update(String(s)).digest();
 const same = (a, b) => timingSafeEqual(digest(a), digest(b));
 
-/** true si la petición trae la contraseña correcta en el encabezado x-admin-password. */
+// Sin espacios al inicio o al final (se cuelan al copiar y pegar) y con las tildes en una sola forma.
+const clean = (s) => String(s || "").normalize("NFC").trim();
+
+/** true si la petición trae la contraseña correcta en x-admin-password (codificada con encodeURIComponent: admite ñ y tildes). */
 export function hasPassword(request) {
-  const expected = process.env.ADMIN_PASSWORD;
+  const expected = clean(process.env.ADMIN_PASSWORD);
   if (!expected) return false; // sin contraseña configurada, nadie puede editar
-  return same(request.headers.get("x-admin-password") || "", expected);
+  let given = request.headers.get("x-admin-password") || "";
+  try {
+    given = decodeURIComponent(given);
+  } catch {
+    /* no venía codificada: se compara tal cual */
+  }
+  return same(clean(given), expected);
 }
 
 // ---------- "Recordar este equipo" ----------
